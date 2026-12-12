@@ -2,7 +2,7 @@ import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttribu
 import { cn } from "@/utils/cn";
 
 const control =
-  "w-full rounded-xl border bg-white/70 px-3.5 py-2.5 text-[0.95rem] text-ink placeholder:text-slate/60 transition-[border-color,box-shadow] duration-150 outline-none focus:border-navy focus:shadow-[0_0_0_3px_rgba(20,33,61,0.12)] disabled:opacity-60";
+  "w-full rounded-xl border bg-white/70 px-3.5 py-2.5 text-[0.95rem] text-ink placeholder:text-sage/60 transition-[border-color,box-shadow] duration-150 outline-none focus:border-pine focus:shadow-[0_0_0_3px_rgba(15,31,23,0.12)] disabled:opacity-60";
 
 interface FieldShellProps {
   label: string;
@@ -16,7 +16,7 @@ interface FieldShellProps {
 function FieldShell({ label, error, hint, id, children, className }: FieldShellProps) {
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <label htmlFor={id} className="text-sm font-medium text-navy">
+      <label htmlFor={id} className="text-sm font-medium text-pine">
         {label}
       </label>
       {children}
@@ -25,7 +25,7 @@ function FieldShell({ label, error, hint, id, children, className }: FieldShellP
           {error}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="text-[0.82rem] text-slate">
+        <p id={`${id}-hint`} className="text-[0.82rem] text-sage">
           {hint}
         </p>
       ) : null}

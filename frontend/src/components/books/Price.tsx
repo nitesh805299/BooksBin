@@ -4,14 +4,14 @@ import { cn } from "@/utils/cn";
 export function Price({ sellingPrice, mrp, discountPercent, size = "md" }: { sellingPrice: string; mrp: string; discountPercent: number; size?: "md" | "lg" }) {
   return (
     <span className={cn("inline-flex flex-wrap items-baseline gap-x-2", size === "lg" ? "text-2xl" : "text-[0.95rem]")}>
-      <span className="font-semibold text-navy tabular-nums">{formatINR(sellingPrice)}</span>
+      <span className="font-semibold text-pine tabular-nums">{formatINR(sellingPrice)}</span>
       {discountPercent > 0 && (
         <>
-          <span className={cn("text-slate line-through tabular-nums", size === "lg" ? "text-base" : "text-[0.8rem]")}>
+          <span className={cn("text-sage line-through tabular-nums", size === "lg" ? "text-base" : "text-[0.8rem]")}>
             <span className="sr-only">MRP </span>
             {formatINR(mrp)}
           </span>
-          <span className={cn("font-medium text-gilt", size === "lg" ? "text-base" : "text-[0.8rem]")}>{discountPercent}% off</span>
+          <span className={cn("font-medium text-moss", size === "lg" ? "text-base" : "text-[0.8rem]")}>{discountPercent}% off</span>
         </>
       )}
     </span>
@@ -21,7 +21,7 @@ export function Price({ sellingPrice, mrp, discountPercent, size = "md" }: { sel
 export function Stars({ value, className }: { value: number; className?: string }) {
   const rounded = Math.round(value * 2) / 2;
   return (
-    <span className={cn("inline-flex text-gilt", className)} aria-label={`Rated ${value} out of 5`} role="img">
+    <span className={cn("inline-flex text-moss", className)} aria-label={`Rated ${value} out of 5`} role="img">
       {[1, 2, 3, 4, 5].map((star) => (
         <svg key={star} viewBox="0 0 20 20" className="size-[1em]" aria-hidden>
           <defs>
@@ -43,6 +43,6 @@ export function Stars({ value, className }: { value: number; className?: string 
 
 export function StockNote({ inStock, lowStock, availableStock }: { inStock: boolean; lowStock: boolean; availableStock: number }) {
   if (!inStock) return <span className="text-[0.8rem] font-medium text-danger">Out of stock</span>;
-  if (lowStock) return <span className="text-[0.8rem] font-medium text-gilt">Only {availableStock} left</span>;
+  if (lowStock) return <span className="text-[0.8rem] font-medium text-moss">Only {availableStock} left</span>;
   return null;
 }

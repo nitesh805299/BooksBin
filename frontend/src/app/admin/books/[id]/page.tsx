@@ -34,7 +34,7 @@ export default function EditBookPage() {
 
   return (
     <>
-      <Link href="/admin/books" className="text-sm text-slate hover:text-navy hover:underline">
+      <Link href="/admin/books" className="text-sm text-sage hover:text-pine hover:underline">
         Books and stock
       </Link>
       <AdminTitle
@@ -42,7 +42,7 @@ export default function EditBookPage() {
         description={`${book.data.authorName}. Last updated ${formatDateTime(book.data.updatedAt)}.`}
         actions={
           book.data.status === "ACTIVE" ? (
-            <Link href={`/books/${book.data.id}`} className="text-sm font-semibold text-navy underline underline-offset-4">
+            <Link href={`/books/${book.data.id}`} className="text-sm font-semibold text-pine underline underline-offset-4">
               View in store
             </Link>
           ) : undefined
@@ -71,11 +71,11 @@ export default function EditBookPage() {
             }}
           />
           <Panel className="p-5">
-            <h2 className="font-sans text-base font-semibold text-navy">Stock history</h2>
+            <h2 className="font-sans text-base font-semibold text-pine">Stock history</h2>
             {!movements.data ? (
               <Spinner />
             ) : movements.data.length === 0 ? (
-              <p className="mt-3 text-sm text-slate">No stock movements yet.</p>
+              <p className="mt-3 text-sm text-sage">No stock movements yet.</p>
             ) : (
               <ol className="mt-3 divide-y divide-rule text-sm">
                 {movements.data.map((movement) => (
@@ -87,7 +87,7 @@ export default function EditBookPage() {
                       </span>
                     </div>
                     {movement.note && <p className="text-[0.8rem] text-ink/75">{movement.note}</p>}
-                    <p className="text-[0.75rem] text-slate">
+                    <p className="text-[0.75rem] text-sage">
                       {formatDateTime(movement.createdAt)}, {movement.actorName}
                     </p>
                   </li>
@@ -129,7 +129,7 @@ function StockPanel({ book, onAdjusted }: { book: AdminBook; onAdjusted: (book: 
 
   return (
     <Panel className="p-5">
-      <h2 className="font-sans text-base font-semibold text-navy">Stock</h2>
+      <h2 className="font-sans text-base font-semibold text-pine">Stock</h2>
       <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
         {[
           ["On hand", book.quantityOnHand],
@@ -137,8 +137,8 @@ function StockPanel({ book, onAdjusted }: { book: AdminBook; onAdjusted: (book: 
           ["Available", book.availableStock],
         ].map(([label, value]) => (
           <div key={label} className="rounded-xl bg-paper px-2 py-2.5">
-            <dt className="text-[0.75rem] text-slate">{label}</dt>
-            <dd className="font-serif text-2xl text-navy tabular-nums">{value}</dd>
+            <dt className="text-[0.75rem] text-sage">{label}</dt>
+            <dd className="font-serif text-2xl text-pine tabular-nums">{value}</dd>
           </div>
         ))}
       </dl>
@@ -163,7 +163,7 @@ function StockPanel({ book, onAdjusted }: { book: AdminBook; onAdjusted: (book: 
         <Button type="submit" size="sm" loading={saving} disabled={!quantity}>
           Update stock
         </Button>
-        <p className="text-[0.75rem] text-slate">Every change is logged with your name. Stock cannot drop below reserved copies.</p>
+        <p className="text-[0.75rem] text-sage">Every change is logged with your name. Stock cannot drop below reserved copies.</p>
       </form>
     </Panel>
   );

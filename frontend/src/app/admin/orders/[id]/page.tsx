@@ -54,7 +54,7 @@ export default function AdminOrderPage() {
 
   return (
     <>
-      <Link href="/admin/orders" className="text-sm text-slate hover:text-navy hover:underline">
+      <Link href="/admin/orders" className="text-sm text-sage hover:text-pine hover:underline">
         All orders
       </Link>
       <AdminTitle title={`Order ${order.orderNumber}`} description={`Placed ${formatDateTime(order.placedAt)}`} />
@@ -65,16 +65,16 @@ export default function AdminOrderPage() {
             <div className="mb-5 flex flex-wrap items-center gap-3">
               <StatusPill status={order.status} />
               <PaymentPill status={order.paymentStatus} />
-              <span className="text-sm text-slate">{order.paymentMethod === "COD" ? "Cash on delivery" : "Online payment"}</span>
+              <span className="text-sm text-sage">{order.paymentMethod === "COD" ? "Cash on delivery" : "Online payment"}</span>
             </div>
             <OrderTimeline status={order.status} history={order.statusHistory} />
 
             {order.allowedNextStatuses.length > 0 ? (
               <div className="mt-6 border-t border-rule pt-5">
-                <label htmlFor="note" className="text-sm font-medium text-navy">
+                <label htmlFor="note" className="text-sm font-medium text-pine">
                   Note for the history (optional)
                 </label>
-                <input id="note" value={note} onChange={(event) => setNote(event.target.value)} maxLength={500} placeholder="e.g. Courier: Delhivery, AWB 1234" className="mt-1.5 h-10 w-full rounded-xl border border-rule px-3 text-sm outline-none focus:border-navy" />
+                <input id="note" value={note} onChange={(event) => setNote(event.target.value)} maxLength={500} placeholder="e.g. Courier: Delhivery, AWB 1234" className="mt-1.5 h-10 w-full rounded-xl border border-rule px-3 text-sm outline-none focus:border-pine" />
                 <div className="mt-3 flex flex-wrap gap-2">
                   {order.allowedNextStatuses.map((status) => (
                     <Button
@@ -89,24 +89,24 @@ export default function AdminOrderPage() {
                     </Button>
                   ))}
                 </div>
-                {unpaidOnline && order.allowedNextStatuses.includes("CONFIRMED") && <p className="mt-2 text-[0.8rem] text-gilt">Waiting for the customer to pay online. It can be confirmed only after the gateway reports success.</p>}
+                {unpaidOnline && order.allowedNextStatuses.includes("CONFIRMED") && <p className="mt-2 text-[0.8rem] text-moss">Waiting for the customer to pay online. It can be confirmed only after the gateway reports success.</p>}
               </div>
             ) : (
-              <p className="mt-6 border-t border-rule pt-5 text-sm text-slate">This order is closed. No further changes are possible.</p>
+              <p className="mt-6 border-t border-rule pt-5 text-sm text-sage">This order is closed. No further changes are possible.</p>
             )}
           </Panel>
 
           <Panel className="p-5">
-            <h2 className="font-sans text-base font-semibold text-navy">Books</h2>
+            <h2 className="font-sans text-base font-semibold text-pine">Books</h2>
             <ul className="mt-3 divide-y divide-rule">
               {order.items.map((item) => (
                 <li key={item.id} className="flex items-center gap-3 py-3 text-sm">
                   <BookCover title={item.title} src={item.coverImageUrl} sizes="sm" className="w-9 shrink-0" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium text-ink">{item.title}</p>
-                    <p className="text-[0.78rem] text-slate">{item.isbn ? `ISBN ${item.isbn}` : "No ISBN"}</p>
+                    <p className="text-[0.78rem] text-sage">{item.isbn ? `ISBN ${item.isbn}` : "No ISBN"}</p>
                   </div>
-                  <span className="text-slate tabular-nums">
+                  <span className="text-sage tabular-nums">
                     {item.quantity} × {formatINR(item.unitPrice)}
                   </span>
                   <span className="w-20 text-right font-semibold tabular-nums">{formatINR(item.lineTotal)}</span>
@@ -114,23 +114,23 @@ export default function AdminOrderPage() {
               ))}
             </ul>
             <dl className="mt-3 ml-auto max-w-xs space-y-1 border-t border-rule pt-3 text-sm">
-              <div className="flex justify-between"><dt className="text-slate">Subtotal</dt><dd className="tabular-nums">{formatINR(order.subtotal)}</dd></div>
-              <div className="flex justify-between"><dt className="text-slate">Discount</dt><dd className="tabular-nums">− {formatINR(order.discountAmount)}</dd></div>
-              <div className="flex justify-between"><dt className="text-slate">Delivery</dt><dd className="tabular-nums">{formatINR(order.shippingAmount)}</dd></div>
-              <div className="flex justify-between font-semibold text-navy"><dt>Total</dt><dd className="tabular-nums">{formatINR(order.totalAmount)}</dd></div>
+              <div className="flex justify-between"><dt className="text-sage">Subtotal</dt><dd className="tabular-nums">{formatINR(order.subtotal)}</dd></div>
+              <div className="flex justify-between"><dt className="text-sage">Discount</dt><dd className="tabular-nums">− {formatINR(order.discountAmount)}</dd></div>
+              <div className="flex justify-between"><dt className="text-sage">Delivery</dt><dd className="tabular-nums">{formatINR(order.shippingAmount)}</dd></div>
+              <div className="flex justify-between font-semibold text-pine"><dt>Total</dt><dd className="tabular-nums">{formatINR(order.totalAmount)}</dd></div>
             </dl>
           </Panel>
         </div>
 
         <div className="space-y-6">
           <Panel className="p-5 text-sm">
-            <h2 className="font-sans text-base font-semibold text-navy">Customer</h2>
+            <h2 className="font-sans text-base font-semibold text-pine">Customer</h2>
             <p className="mt-2 font-medium">{order.customer.fullName}</p>
-            <p className="text-slate">{order.customer.email}</p>
-            {order.customer.phone && <p className="text-slate">{order.customer.phone}</p>}
+            <p className="text-sage">{order.customer.email}</p>
+            {order.customer.phone && <p className="text-sage">{order.customer.phone}</p>}
           </Panel>
           <Panel className="p-5 text-sm leading-relaxed">
-            <h2 className="font-sans text-base font-semibold text-navy">Ship to</h2>
+            <h2 className="font-sans text-base font-semibold text-pine">Ship to</h2>
             <p className="mt-2">
               <span className="font-medium">{order.shippingRecipient}</span>
               <br />
@@ -143,12 +143,12 @@ export default function AdminOrderPage() {
             </p>
           </Panel>
           <Panel className="p-5 text-sm">
-            <h2 className="font-sans text-base font-semibold text-navy">History</h2>
+            <h2 className="font-sans text-base font-semibold text-pine">History</h2>
             <ol className="mt-3 space-y-3">
               {[...order.statusHistory].reverse().map((entry, index) => (
                 <li key={index}>
                   <p className="font-medium">{ORDER_STATUS_LABEL[entry.newStatus]}</p>
-                  <p className="text-[0.78rem] text-slate">{formatDateTime(entry.at)}</p>
+                  <p className="text-[0.78rem] text-sage">{formatDateTime(entry.at)}</p>
                   {entry.note && <p className="text-[0.82rem] text-ink/80">{entry.note}</p>}
                 </li>
               ))}

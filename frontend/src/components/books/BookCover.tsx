@@ -10,7 +10,7 @@
 import { useState } from "react";
 import { cn } from "@/utils/cn";
 
-const FALLBACK_TINTS = ["#1f2f52", "#3b4a3f", "#5a3b2e", "#2e3f4f", "#4a3a55", "#5b4a2c"];
+const FALLBACK_TINTS = ["#1e3a2e", "#3e5a3f", "#3d4337", "#0f1f17", "#4a5a46", "#2a4a3b"];
 
 interface BookCoverProps {
   title: string;

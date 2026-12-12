@@ -65,10 +65,10 @@ export default function AdminCategoriesPage() {
                   </tr>
                 ) : (
                   <tr key={category.id}>
-                    <td className="text-slate tabular-nums">{category.displayOrder}</td>
+                    <td className="text-sage tabular-nums">{category.displayOrder}</td>
                     <td>
-                      <span className="font-medium text-navy">{category.name}</span>
-                      {category.description && <span className="block max-w-md truncate text-[0.78rem] text-slate">{category.description}</span>}
+                      <span className="font-medium text-pine">{category.name}</span>
+                      {category.description && <span className="block max-w-md truncate text-[0.78rem] text-sage">{category.description}</span>}
                     </td>
                     <td className="text-right tabular-nums">
                       <Link href={`/admin/books?categoryId=${category.id}`} className="hover:underline">
@@ -76,12 +76,12 @@ export default function AdminCategoriesPage() {
                       </Link>
                     </td>
                     <td>
-                      <button type="button" onClick={() => toggle(category)} className={category.isActive ? "text-success" : "text-slate"}>
+                      <button type="button" onClick={() => toggle(category)} className={category.isActive ? "text-success" : "text-sage"}>
                         {category.isActive ? "Visible" : "Hidden"}
                       </button>
                     </td>
                     <td className="text-right">
-                      <button type="button" onClick={() => setEditing(category.id)} className="font-semibold text-navy underline underline-offset-4">
+                      <button type="button" onClick={() => setEditing(category.id)} className="font-semibold text-pine underline underline-offset-4">
                         Edit
                       </button>
                     </td>

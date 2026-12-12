@@ -96,7 +96,7 @@ export function BookForm({ book, categories, onSaved }: { book?: AdminBook; cate
         </div>
       </div>
       <div className="hidden lg:block">
-        <p className="mb-2 text-sm font-medium text-navy">Cover preview</p>
+        <p className="mb-2 text-sm font-medium text-pine">Cover preview</p>
         <BookCover key={cover} title={title || "Untitled"} src={cover || null} sizes="md" />
       </div>
     </form>

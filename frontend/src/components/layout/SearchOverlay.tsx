@@ -72,7 +72,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
     <AnimatePresence>
       {open && (
         <motion.div className="fixed inset-0 z-[65]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
-          <button type="button" className="absolute inset-0 bg-navy/45 backdrop-blur-[2px]" aria-label="Close search" onClick={onClose} />
+          <button type="button" className="absolute inset-0 bg-pine/45 backdrop-blur-[2px]" aria-label="Close search" onClick={onClose} />
           <motion.div
             role="dialog"
             aria-modal="true"
@@ -81,40 +81,40 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: -12, opacity: 0 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="relative mx-auto mt-0 w-full max-w-2xl bg-paper shadow-[0_32px_64px_-32px_rgba(20,33,61,0.5)] sm:mt-[8vh] sm:rounded-2xl"
+            className="relative mx-auto mt-0 w-full max-w-2xl bg-paper shadow-[0_32px_64px_-32px_rgba(15,31,23,0.5)] sm:mt-[8vh] sm:rounded-2xl"
           >
             <form onSubmit={submit} className="flex items-center gap-3 border-b border-rule px-5">
-              <Search className="size-5 shrink-0 text-slate" aria-hidden />
+              <Search className="size-5 shrink-0 text-sage" aria-hidden />
               <input
                 ref={inputRef}
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search by title or author"
                 aria-label="Search by title or author"
-                className="h-16 flex-1 bg-transparent font-serif text-xl text-navy outline-none placeholder:text-slate/60"
+                className="h-16 flex-1 bg-transparent font-serif text-xl text-pine outline-none placeholder:text-sage/60"
                 autoComplete="off"
                 enterKeyHint="search"
               />
-              {loading && !short && <span className="size-4 animate-spin rounded-full border-2 border-navy/20 border-t-navy" aria-hidden />}
-              <button type="button" onClick={onClose} className="grid size-9 place-items-center rounded-full text-slate hover:bg-navy/5" aria-label="Close search">
+              {loading && !short && <span className="size-4 animate-spin rounded-full border-2 border-pine/20 border-t-pine" aria-hidden />}
+              <button type="button" onClick={onClose} className="grid size-9 place-items-center rounded-full text-sage hover:bg-pine/5" aria-label="Close search">
                 <X className="size-4" />
               </button>
             </form>
 
             <div className="max-h-[65vh] overflow-y-auto p-2">
               {short ? (
-                <div className="px-3 py-5 text-sm text-slate">
+                <div className="px-3 py-5 text-sm text-sage">
                   <p className="mb-3">Try searching for</p>
                   <div className="flex flex-wrap gap-2">
                     {["Premchand", "Atomic Habits", "Agatha Christie", "Gulzar", "Murakami", "Ikigai"].map((term) => (
-                      <button key={term} type="button" onClick={() => setQuery(term)} className="rounded-full border border-rule px-3 py-1.5 text-navy transition-colors hover:border-navy/40 hover:bg-white">
+                      <button key={term} type="button" onClick={() => setQuery(term)} className="rounded-full border border-rule px-3 py-1.5 text-pine transition-colors hover:border-pine/40 hover:bg-white">
                         {term}
                       </button>
                     ))}
                   </div>
                 </div>
               ) : results.length === 0 && !loading ? (
-                <p className="px-3 py-8 text-center text-sm text-slate">No books match “{query.trim()}”. Check the spelling, or try the author’s surname.</p>
+                <p className="px-3 py-8 text-center text-sm text-sage">No books match “{query.trim()}”. Check the spelling, or try the author’s surname.</p>
               ) : (
                 <ul>
                   {results.map((book) => (
@@ -122,16 +122,16 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
                       <Link href={`/books/${book.id}`} onClick={onClose} className="flex items-center gap-4 rounded-xl px-3 py-2.5 transition-colors hover:bg-linen">
                         <BookCover title={book.title} src={book.coverImageUrl} sizes="sm" className="w-10 shrink-0" />
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate font-serif text-[1.02rem] text-navy">{book.title}</span>
-                          <span className="block truncate text-[0.82rem] text-slate">{book.authorName}</span>
+                          <span className="block truncate font-serif text-[1.02rem] text-pine">{book.title}</span>
+                          <span className="block truncate text-[0.82rem] text-sage">{book.authorName}</span>
                         </span>
-                        <span className="text-sm font-semibold text-navy tabular-nums">{formatINR(book.sellingPrice)}</span>
+                        <span className="text-sm font-semibold text-pine tabular-nums">{formatINR(book.sellingPrice)}</span>
                       </Link>
                     </li>
                   ))}
                   {total > results.length && (
                     <li>
-                      <button type="button" onClick={submit} className="w-full rounded-xl px-3 py-3 text-left text-sm font-semibold text-navy hover:bg-linen">
+                      <button type="button" onClick={submit} className="w-full rounded-xl px-3 py-3 text-left text-sm font-semibold text-pine hover:bg-linen">
                         See all {total} results
                       </button>
                     </li>

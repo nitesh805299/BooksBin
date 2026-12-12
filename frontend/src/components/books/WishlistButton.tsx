@@ -20,7 +20,7 @@ export function WishlistButton({ bookId, title, className, size = "md" }: { book
       aria-label={saved ? `Remove ${title} from wishlist` : `Save ${title} to wishlist`}
       className={cn(
         "grid place-items-center rounded-full transition-colors",
-        size === "lg" ? "size-11 border border-navy/20 hover:border-navy/40" : "size-9 bg-paper/90 backdrop-blur hover:bg-paper",
+        size === "lg" ? "size-11 border border-pine/20 hover:border-pine/40" : "size-9 bg-paper/90 backdrop-blur hover:bg-paper",
         className,
       )}
     >
@@ -34,7 +34,7 @@ export function WishlistButton({ bookId, title, className, size = "md" }: { book
       >
         <path
           d="M12 20.5s-7.5-4.6-9.3-9.4C1.5 7.8 3.6 4.5 7 4.5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.4 0 5.5 3.3 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4z"
-          className={cn("transition-[fill,stroke] duration-200", saved ? "fill-[#a3372b] stroke-[#a3372b]" : "fill-transparent stroke-navy")}
+          className={cn("transition-[fill,stroke] duration-200", saved ? "fill-[#a3372b] stroke-[#a3372b]" : "fill-transparent stroke-pine")}
           strokeWidth="1.6"
           strokeLinejoin="round"
         />

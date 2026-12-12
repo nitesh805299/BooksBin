@@ -76,8 +76,8 @@ function Pay() {
 
   return (
     <div className="mx-auto max-w-md px-5 py-14">
-      <div className="overflow-hidden rounded-3xl border border-rule bg-white shadow-[0_30px_60px_-30px_rgba(20,33,61,0.35)]">
-        <div className="bg-navy px-6 py-5 text-paper">
+      <div className="overflow-hidden rounded-3xl border border-rule bg-white shadow-[0_30px_60px_-30px_rgba(15,31,23,0.35)]">
+        <div className="bg-pine px-6 py-5 text-paper">
           <p className="text-sm text-paper/70">Test payment gateway</p>
           <p className="mt-1 font-serif text-3xl">{formatINR(session.amount)}</p>
           <p className="mt-1 text-sm text-paper/70">Order {session.orderNumber}</p>
@@ -94,7 +94,7 @@ function Pay() {
           </Button>
         </div>
       </div>
-      <p className="mt-4 text-center text-[0.8rem] text-slate">Unpaid online orders are cancelled after 30 minutes and the books go back on the shelf.</p>
+      <p className="mt-4 text-center text-[0.8rem] text-sage">Unpaid online orders are cancelled after 30 minutes and the books go back on the shelf.</p>
     </div>
   );
 }

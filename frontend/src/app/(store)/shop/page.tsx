@@ -82,7 +82,7 @@ async function ShopHeader({ searchParams }: { searchParams: SearchParams }) {
   return (
     <header className="max-w-2xl">
       <h1 className="text-[clamp(2.2rem,5vw,3.4rem)]">{title}</h1>
-      {description && <p className="mt-3 text-[1.05rem] text-slate">{description}</p>}
+      {description && <p className="mt-3 text-[1.05rem] text-sage">{description}</p>}
     </header>
   );
 }
@@ -99,7 +99,7 @@ function ShopHeaderFallback() {
 async function ResultCount({ searchParams }: { searchParams: SearchParams }) {
   const result = await getBooks(await toQuery(searchParams)).catch(() => null);
   if (!result) return null;
-  return <p className="mr-auto text-sm text-slate lg:mr-0">{plural(result.meta.total, "book")}</p>;
+  return <p className="mr-auto text-sm text-sage lg:mr-0">{plural(result.meta.total, "book")}</p>;
 }
 
 async function Results({ searchParams }: { searchParams: SearchParams }) {

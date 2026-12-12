@@ -55,7 +55,7 @@ function FilterPanel({ categories }: { categories: Category[] }) {
   return (
     <div className="space-y-9">
       <fieldset>
-        <legend className="mb-3 font-serif text-lg text-navy">Shelf</legend>
+        <legend className="mb-3 font-serif text-lg text-pine">Shelf</legend>
         <ul className="space-y-0.5">
           <li>
             <FilterOption active={!category} onClick={() => update({ category: null })}>
@@ -73,7 +73,7 @@ function FilterPanel({ categories }: { categories: Category[] }) {
       </fieldset>
 
       <fieldset>
-        <legend className="mb-3 font-serif text-lg text-navy">Price</legend>
+        <legend className="mb-3 font-serif text-lg text-pine">Price</legend>
         <ul className="space-y-0.5">
           {PRICE_BANDS.map((band) => {
             const active = min === band.min && max === band.max;
@@ -92,7 +92,7 @@ function FilterPanel({ categories }: { categories: Category[] }) {
         In stock only
         <span className="relative inline-flex">
           <input type="checkbox" className="peer sr-only" checked={inStock} onChange={(event) => update({ inStock: event.target.checked ? "true" : null })} />
-          <span className="h-6 w-11 rounded-full bg-linen-deep transition-colors peer-checked:bg-navy peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-navy" />
+          <span className="h-6 w-11 rounded-full bg-linen-deep transition-colors peer-checked:bg-pine peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-pine" />
           <span className="absolute top-1 left-1 size-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
         </span>
       </label>
@@ -108,11 +108,11 @@ function FilterOption({ active, onClick, children, count }: { active: boolean; o
       aria-pressed={active}
       className={cn(
         "flex w-full items-baseline justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-[0.9rem] transition-colors",
-        active ? "bg-navy text-paper" : "text-ink hover:bg-linen",
+        active ? "bg-pine text-paper" : "text-ink hover:bg-linen",
       )}
     >
       <span>{children}</span>
-      {count !== undefined && <span className={cn("text-[0.75rem] tabular-nums", active ? "text-paper/70" : "text-slate")}>{count}</span>}
+      {count !== undefined && <span className={cn("text-[0.75rem] tabular-nums", active ? "text-paper/70" : "text-sage")}>{count}</span>}
     </button>
   );
 }
@@ -129,13 +129,13 @@ export function MobileFilters({ categories }: { categories: Category[] }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="inline-flex h-10 items-center gap-2 rounded-full border border-rule bg-white/60 px-4 text-sm font-medium text-navy lg:hidden">
+      <button type="button" onClick={() => setOpen(true)} className="inline-flex h-10 items-center gap-2 rounded-full border border-rule bg-white/60 px-4 text-sm font-medium text-pine lg:hidden">
         <SlidersHorizontal className="size-4" /> Filters
       </button>
       <AnimatePresence>
         {open && (
           <div className="fixed inset-0 z-[60] lg:hidden">
-            <motion.button type="button" aria-label="Close filters" className="absolute inset-0 bg-navy/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)} />
+            <motion.button type="button" aria-label="Close filters" className="absolute inset-0 bg-pine/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)} />
             <motion.div
               role="dialog"
               aria-modal="true"
@@ -148,12 +148,12 @@ export function MobileFilters({ categories }: { categories: Category[] }) {
             >
               <div className="mb-5 flex items-center justify-between">
                 <h2 className="text-2xl">Filters</h2>
-                <button type="button" onClick={() => setOpen(false)} className="grid size-10 place-items-center rounded-full hover:bg-navy/5" aria-label="Close filters">
+                <button type="button" onClick={() => setOpen(false)} className="grid size-10 place-items-center rounded-full hover:bg-pine/5" aria-label="Close filters">
                   <X className="size-5" />
                 </button>
               </div>
               <FilterPanel categories={categories} />
-              <button type="button" onClick={() => setOpen(false)} className="mt-8 h-12 w-full rounded-full bg-navy font-semibold text-paper">
+              <button type="button" onClick={() => setOpen(false)} className="mt-8 h-12 w-full rounded-full bg-pine font-semibold text-paper">
                 Show results
               </button>
             </motion.div>
@@ -167,12 +167,12 @@ export function MobileFilters({ categories }: { categories: Category[] }) {
 export function SortSelect() {
   const { searchParams, update } = useShopParams();
   return (
-    <label className="flex items-center gap-2 text-sm text-slate">
+    <label className="flex items-center gap-2 text-sm text-sage">
       <span className="hidden sm:inline">Sort by</span>
       <select
         value={searchParams.get("sort") ?? "popularity"}
         onChange={(event) => update({ sort: event.target.value })}
-        className="h-10 rounded-full border border-rule bg-white/60 pr-8 pl-4 text-sm font-medium text-navy outline-none focus:border-navy"
+        className="h-10 rounded-full border border-rule bg-white/60 pr-8 pl-4 text-sm font-medium text-pine outline-none focus:border-pine"
         aria-label="Sort books"
       >
         {SORTS.map((sort) => (
@@ -201,11 +201,11 @@ export function ActiveFilters({ categories }: { categories: Category[] }) {
   return (
     <div className="mb-6 flex flex-wrap items-center gap-2">
       {chips.map((chip) => (
-        <button key={chip.label} type="button" onClick={() => update(chip.clear)} className="inline-flex items-center gap-1.5 rounded-full bg-linen px-3 py-1.5 text-[0.82rem] text-navy transition-colors hover:bg-linen-deep" aria-label={`Remove filter ${chip.label}`}>
+        <button key={chip.label} type="button" onClick={() => update(chip.clear)} className="inline-flex items-center gap-1.5 rounded-full bg-linen px-3 py-1.5 text-[0.82rem] text-pine transition-colors hover:bg-linen-deep" aria-label={`Remove filter ${chip.label}`}>
           {chip.label} <X className="size-3" />
         </button>
       ))}
-      <button type="button" onClick={() => update({ search: null, category: null, minPrice: null, maxPrice: null, inStock: null })} className="px-2 text-[0.82rem] text-slate underline underline-offset-4 hover:text-navy">
+      <button type="button" onClick={() => update({ search: null, category: null, minPrice: null, maxPrice: null, inStock: null })} className="px-2 text-[0.82rem] text-sage underline underline-offset-4 hover:text-pine">
         Clear all
       </button>
     </div>
@@ -221,13 +221,13 @@ export function Pagination({ page, totalPages }: { page: number; totalPages: num
   };
   return (
     <nav aria-label="Pages" className={cn("mt-16 flex items-center justify-center gap-4", pending && "opacity-60")}>
-      <button type="button" onClick={() => go(page - 1)} disabled={page <= 1} className="h-10 rounded-full border border-rule px-5 text-sm font-medium text-navy disabled:opacity-35 hover:border-navy/40">
+      <button type="button" onClick={() => go(page - 1)} disabled={page <= 1} className="h-10 rounded-full border border-rule px-5 text-sm font-medium text-pine disabled:opacity-35 hover:border-pine/40">
         Previous
       </button>
-      <span className="text-sm text-slate tabular-nums">
+      <span className="text-sm text-sage tabular-nums">
         Page {page} of {totalPages}
       </span>
-      <button type="button" onClick={() => go(page + 1)} disabled={page >= totalPages} className="h-10 rounded-full border border-rule px-5 text-sm font-medium text-navy disabled:opacity-35 hover:border-navy/40">
+      <button type="button" onClick={() => go(page + 1)} disabled={page >= totalPages} className="h-10 rounded-full border border-rule px-5 text-sm font-medium text-pine disabled:opacity-35 hover:border-pine/40">
         Next
       </button>
     </nav>

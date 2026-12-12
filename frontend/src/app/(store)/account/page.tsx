@@ -105,7 +105,7 @@ function AddressSection() {
               <AddressForm onSaved={() => load().then(() => setEditing(null))} onCancel={() => setEditing(null)} />
             </div>
           )}
-          {addresses.length === 0 && editing !== "new" && <p className="text-slate">No saved addresses yet. Add one to check out faster.</p>}
+          {addresses.length === 0 && editing !== "new" && <p className="text-sage">No saved addresses yet. Add one to check out faster.</p>}
           <ul className="grid gap-4 md:grid-cols-2">
             {addresses.map((address) =>
               editing === address.id ? (
@@ -114,17 +114,17 @@ function AddressSection() {
                 </li>
               ) : (
                 <li key={address.id} className="rounded-2xl border border-rule p-5">
-                  <p className="flex items-center gap-2 font-semibold text-navy">
+                  <p className="flex items-center gap-2 font-semibold text-pine">
                     {address.recipientName}
-                    {address.isDefault && <span className="rounded-full bg-linen px-2 py-0.5 text-[0.72rem] font-medium text-navy">Default</span>}
+                    {address.isDefault && <span className="rounded-full bg-linen px-2 py-0.5 text-[0.72rem] font-medium text-pine">Default</span>}
                   </p>
                   <AddressText address={address} />
-                  <p className="mt-1 text-[0.85rem] text-slate">{address.phone}</p>
+                  <p className="mt-1 text-[0.85rem] text-sage">{address.phone}</p>
                   <div className="mt-3 flex gap-4 text-sm">
-                    <button type="button" className="font-semibold text-navy underline underline-offset-4" onClick={() => setEditing(address.id)}>
+                    <button type="button" className="font-semibold text-pine underline underline-offset-4" onClick={() => setEditing(address.id)}>
                       Edit
                     </button>
-                    <button type="button" className="text-slate underline underline-offset-4 hover:text-danger" onClick={() => remove(address)}>
+                    <button type="button" className="text-sage underline underline-offset-4 hover:text-danger" onClick={() => remove(address)}>
                       Delete
                     </button>
                   </div>

@@ -9,9 +9,9 @@ const base =
   "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-[background-color,color,box-shadow,transform] duration-200 ease-out active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 select-none whitespace-nowrap";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-navy text-paper hover:bg-navy-soft shadow-[0_1px_0_rgba(255,255,255,0.08)_inset]",
-  secondary: "border border-navy/20 bg-transparent text-navy hover:border-navy/40 hover:bg-navy/[0.04]",
-  ghost: "text-navy hover:bg-navy/[0.06]",
+  primary: "bg-pine text-paper hover:bg-pine-soft shadow-[0_1px_0_rgba(255,255,255,0.08)_inset]",
+  secondary: "border border-pine/20 bg-transparent text-pine hover:border-pine/40 hover:bg-pine/[0.04]",
+  ghost: "text-pine hover:bg-pine/[0.06]",
   danger: "border border-danger/30 text-danger hover:bg-danger-soft",
 };
 

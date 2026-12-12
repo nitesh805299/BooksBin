@@ -44,7 +44,7 @@ export function AddToBagButton({
         disabled={disabled || state === "busy"}
         aria-label={disabled ? `${title} is out of stock` : `Add ${title} to bag`}
         className={cn(
-          "grid size-9 shrink-0 place-items-center rounded-full border border-navy/15 text-navy transition-colors hover:border-navy hover:bg-navy hover:text-paper disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-navy",
+          "grid size-9 shrink-0 place-items-center rounded-full border border-pine/15 text-pine transition-colors hover:border-pine hover:bg-pine hover:text-paper disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-pine",
           state === "done" && "border-success bg-success text-paper hover:border-success hover:bg-success",
           className,
         )}

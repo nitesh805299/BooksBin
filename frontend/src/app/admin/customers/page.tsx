@@ -25,7 +25,7 @@ export default function AdminCustomersPage() {
         ) : !data ? (
           <Spinner />
         ) : data.items.length === 0 ? (
-          <p className="p-8 text-center text-sm text-slate">No customers found.</p>
+          <p className="p-8 text-center text-sm text-sage">No customers found.</p>
         ) : (
           <>
             <Table>
@@ -42,10 +42,10 @@ export default function AdminCustomersPage() {
               <tbody>
                 {data.items.map((customer) => (
                   <tr key={customer.id}>
-                    <td className="font-medium text-navy">{customer.fullName}</td>
+                    <td className="font-medium text-pine">{customer.fullName}</td>
                     <td>{customer.email}</td>
-                    <td className="text-slate">{customer.phone ?? "Not given"}</td>
-                    <td className="text-slate">{formatDate(customer.createdAt)}</td>
+                    <td className="text-sage">{customer.phone ?? "Not given"}</td>
+                    <td className="text-sage">{formatDate(customer.createdAt)}</td>
                     <td className="text-right tabular-nums">{customer.orderCount}</td>
                     <td className={customer.accountStatus === "ACTIVE" ? "text-success" : "text-danger"}>{customer.accountStatus === "ACTIVE" ? "Active" : customer.accountStatus === "BLOCKED" ? "Blocked" : "Deactivated"}</td>
                   </tr>

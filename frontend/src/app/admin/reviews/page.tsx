@@ -50,7 +50,7 @@ export default function AdminReviewsPage() {
             role="tab"
             aria-selected={status === tab.value}
             onClick={() => { setStatus(tab.value); setPage(1); }}
-            className={cn("rounded-full px-4 py-1.5 text-sm transition-colors", status === tab.value ? "bg-navy text-paper" : "bg-white hover:bg-linen")}
+            className={cn("rounded-full px-4 py-1.5 text-sm transition-colors", status === tab.value ? "bg-pine text-paper" : "bg-white hover:bg-linen")}
           >
             {tab.label}
           </button>
@@ -62,7 +62,7 @@ export default function AdminReviewsPage() {
         ) : !data ? (
           <Spinner />
         ) : data.items.length === 0 ? (
-          <p className="p-8 text-center text-sm text-slate">{status === "PENDING" ? "No reviews are waiting. You're up to date." : "Nothing here yet."}</p>
+          <p className="p-8 text-center text-sm text-sage">{status === "PENDING" ? "No reviews are waiting. You're up to date." : "Nothing here yet."}</p>
         ) : (
           <>
             <ul className="divide-y divide-rule">
@@ -71,14 +71,14 @@ export default function AdminReviewsPage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2 text-sm">
                       <Stars value={review.rating} />
-                      <Link href={`/books/${review.book.id}`} className="font-semibold text-navy hover:underline">
+                      <Link href={`/books/${review.book.id}`} className="font-semibold text-pine hover:underline">
                         {review.book.title}
                       </Link>
                     </div>
-                    <p className="mt-0.5 text-[0.78rem] text-slate">
+                    <p className="mt-0.5 text-[0.78rem] text-sage">
                       {review.customer.fullName} ({review.customer.email}), {formatDate(review.createdAt)}
                     </p>
-                    {review.reviewText ? <p className="mt-2 max-w-2xl text-[0.92rem] text-ink">{review.reviewText}</p> : <p className="mt-2 text-[0.85rem] text-slate italic">Rating only, no text.</p>}
+                    {review.reviewText ? <p className="mt-2 max-w-2xl text-[0.92rem] text-ink">{review.reviewText}</p> : <p className="mt-2 text-[0.85rem] text-sage italic">Rating only, no text.</p>}
                   </div>
                   <div className="flex shrink-0 gap-2">
                     {status !== "APPROVED" && (

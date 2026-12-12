@@ -150,16 +150,16 @@ function Checkout() {
                     key={address.id}
                     className={cn(
                       "cursor-pointer rounded-2xl border p-4 transition-colors",
-                      addressId === address.id ? "border-navy bg-white shadow-[0_0_0_1px_var(--color-navy)]" : "border-rule hover:border-navy/40",
+                      addressId === address.id ? "border-pine bg-white shadow-[0_0_0_1px_var(--color-pine)]" : "border-rule hover:border-pine/40",
                     )}
                   >
                     <input type="radio" name="address" className="sr-only" checked={addressId === address.id} onChange={() => setAddressId(address.id)} />
-                    <span className="block font-semibold text-navy">{address.recipientName}</span>
+                    <span className="block font-semibold text-pine">{address.recipientName}</span>
                     <AddressText address={address} />
-                    <span className="mt-1 block text-[0.85rem] text-slate">{address.phone}</span>
+                    <span className="mt-1 block text-[0.85rem] text-sage">{address.phone}</span>
                   </label>
                 ))}
-                <button type="button" onClick={() => setAddingAddress(true)} className="rounded-2xl border border-dashed border-navy/25 p-4 text-left text-[0.92rem] font-semibold text-navy hover:border-navy/50 hover:bg-white/50">
+                <button type="button" onClick={() => setAddingAddress(true)} className="rounded-2xl border border-dashed border-pine/25 p-4 text-left text-[0.92rem] font-semibold text-pine hover:border-pine/50 hover:bg-white/50">
                   Add a new address
                 </button>
               </div>
@@ -187,13 +187,13 @@ function Checkout() {
                 <li key={item.id} className="flex items-center gap-4 py-3">
                   <BookCover title={item.book.title} src={item.book.coverImageUrl} sizes="sm" className="w-11 shrink-0" />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-serif text-navy">{item.book.title}</p>
-                    <p className="text-[0.82rem] text-slate">
+                    <p className="truncate font-serif text-pine">{item.book.title}</p>
+                    <p className="text-[0.82rem] text-sage">
                       {item.quantity} × {formatINR(item.book.sellingPrice)}
                     </p>
                     {item.issue && <p className="text-[0.8rem] text-danger">Not enough stock. Update your bag.</p>}
                   </div>
-                  <p className="font-semibold text-navy tabular-nums">{formatINR(item.lineTotal)}</p>
+                  <p className="font-semibold text-pine tabular-nums">{formatINR(item.lineTotal)}</p>
                 </li>
               ))}
             </ul>
@@ -222,7 +222,7 @@ function Checkout() {
                 value={couponInput}
                 onChange={(event) => setCouponInput(event.target.value)}
                 placeholder="Coupon code"
-                className="h-11 min-w-0 flex-1 rounded-full border border-rule bg-white/80 px-4 text-sm uppercase outline-none placeholder:normal-case focus:border-navy"
+                className="h-11 min-w-0 flex-1 rounded-full border border-rule bg-white/80 px-4 text-sm uppercase outline-none placeholder:normal-case focus:border-pine"
               />
               <Button type="submit" variant="secondary" disabled={!couponInput.trim()}>
                 Apply
@@ -234,17 +234,17 @@ function Checkout() {
             <Row label="Subtotal" value={formatINR(preview.subtotal)} />
             {Number(preview.discountAmount) > 0 && <Row label="Discount" value={`− ${formatINR(preview.discountAmount)}`} tone="success" />}
             <Row label="Delivery" value={Number(preview.shippingAmount) === 0 ? "Free" : formatINR(preview.shippingAmount)} />
-            <div className="flex justify-between border-t border-linen-deep pt-3 text-lg font-semibold text-navy">
+            <div className="flex justify-between border-t border-linen-deep pt-3 text-lg font-semibold text-pine">
               <dt>Total</dt>
               <dd className="tabular-nums">{formatINR(preview.totalAmount)}</dd>
             </div>
           </dl>
-          {Number(preview.shippingAmount) > 0 && <p className="mt-1 text-[0.8rem] text-slate">Free delivery on orders above {formatINR(preview.shippingPolicy.freeAbove)}.</p>}
+          {Number(preview.shippingAmount) > 0 && <p className="mt-1 text-[0.8rem] text-sage">Free delivery on orders above {formatINR(preview.shippingPolicy.freeAbove)}.</p>}
 
           <Button size="lg" className="mt-6 w-full" onClick={placeOrder} loading={placing} disabled={!addressId || cart.hasIssues || addingAddress}>
             {method === "ONLINE" ? `Pay ${formatINR(preview.totalAmount)}` : "Place order"}
           </Button>
-          <p className="mt-3 text-center text-[0.78rem] text-slate">You can cancel until your order is confirmed for dispatch.</p>
+          <p className="mt-3 text-center text-[0.78rem] text-sage">You can cancel until your order is confirmed for dispatch.</p>
         </aside>
       </div>
     </div>
@@ -254,7 +254,7 @@ function Checkout() {
 function StepTitle({ number, title }: { number: number; title: string }) {
   return (
     <h2 className="mb-5 flex items-center gap-3 text-2xl">
-      <span className="grid size-8 place-items-center rounded-full bg-navy font-sans text-sm font-semibold text-paper">{number}</span>
+      <span className="grid size-8 place-items-center rounded-full bg-pine font-sans text-sm font-semibold text-paper">{number}</span>
       {title}
     </h2>
   );
@@ -262,10 +262,10 @@ function StepTitle({ number, title }: { number: number; title: string }) {
 
 function PaymentOption({ active, onSelect, title, children, disabled }: { active: boolean; onSelect: () => void; title: string; children: React.ReactNode; disabled?: boolean }) {
   return (
-    <label className={cn("rounded-2xl border p-4 transition-colors", disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer", active ? "border-navy bg-white shadow-[0_0_0_1px_var(--color-navy)]" : "border-rule hover:border-navy/40")}>
+    <label className={cn("rounded-2xl border p-4 transition-colors", disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer", active ? "border-pine bg-white shadow-[0_0_0_1px_var(--color-pine)]" : "border-rule hover:border-pine/40")}>
       <input type="radio" name="payment" className="sr-only" checked={active} onChange={onSelect} disabled={disabled} />
-      <span className="block font-semibold text-navy">{title}</span>
-      <span className="mt-1 block text-[0.86rem] text-slate">{children}</span>
+      <span className="block font-semibold text-pine">{title}</span>
+      <span className="mt-1 block text-[0.86rem] text-sage">{children}</span>
     </label>
   );
 }
@@ -273,7 +273,7 @@ function PaymentOption({ active, onSelect, title, children, disabled }: { active
 function Row({ label, value, tone }: { label: string; value: string; tone?: "success" }) {
   return (
     <div className="flex justify-between">
-      <dt className="text-slate">{label}</dt>
+      <dt className="text-sage">{label}</dt>
       <dd className={cn("tabular-nums", tone === "success" && "text-success")}>{value}</dd>
     </div>
   );

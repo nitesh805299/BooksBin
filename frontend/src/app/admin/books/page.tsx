@@ -14,8 +14,8 @@ import { formatINR } from "@/utils/format";
 
 const STATUS_STYLE: Record<BookStatus, string> = {
   ACTIVE: "bg-success-soft text-success",
-  DRAFT: "bg-linen text-navy",
-  ARCHIVED: "bg-[#ececec] text-slate",
+  DRAFT: "bg-linen text-pine",
+  ARCHIVED: "bg-[#ececec] text-sage",
 };
 const STATUS_LABEL: Record<BookStatus, string> = { ACTIVE: "Published", DRAFT: "Draft", ARCHIVED: "Archived" };
 
@@ -67,7 +67,7 @@ function Books() {
         ) : !data ? (
           <Spinner />
         ) : data.items.length === 0 ? (
-          <p className="p-8 text-center text-sm text-slate">No books match these filters.</p>
+          <p className="p-8 text-center text-sm text-sage">No books match these filters.</p>
         ) : (
           <>
             <Table>
@@ -89,19 +89,19 @@ function Books() {
                       <Link href={`/admin/books/${book.id}`} className="flex items-center gap-3">
                         <BookCover title={book.title} src={book.coverImageUrl} sizes="sm" className="w-8 shrink-0" />
                         <span className="min-w-0">
-                          <span className="block max-w-[18rem] truncate font-medium text-navy hover:underline">{book.title}</span>
-                          <span className="block max-w-[18rem] truncate text-[0.78rem] text-slate">{book.authorName}</span>
+                          <span className="block max-w-[18rem] truncate font-medium text-pine hover:underline">{book.title}</span>
+                          <span className="block max-w-[18rem] truncate text-[0.78rem] text-sage">{book.authorName}</span>
                         </span>
                       </Link>
                     </td>
-                    <td className="text-slate">{book.category.name}</td>
+                    <td className="text-sage">{book.category.name}</td>
                     <td>
                       <span className={cn("rounded-full px-2 py-0.5 text-[0.75rem] font-semibold", STATUS_STYLE[book.status])}>{STATUS_LABEL[book.status]}</span>
                     </td>
                     <td className="text-right tabular-nums">{formatINR(book.sellingPrice)}</td>
                     <td className="text-right tabular-nums">{book.quantityOnHand}</td>
-                    <td className="text-right text-slate tabular-nums">{book.quantityReserved}</td>
-                    <td className={cn("text-right font-semibold tabular-nums", book.availableStock === 0 ? "text-danger" : book.lowStock ? "text-gilt" : "")}>{book.availableStock}</td>
+                    <td className="text-right text-sage tabular-nums">{book.quantityReserved}</td>
+                    <td className={cn("text-right font-semibold tabular-nums", book.availableStock === 0 ? "text-danger" : book.lowStock ? "text-moss" : "")}>{book.availableStock}</td>
                   </tr>
                 ))}
               </tbody>
@@ -110,7 +110,7 @@ function Books() {
           </>
         )}
       </Panel>
-      {data && <p className="mt-3 text-[0.8rem] text-slate">{data.meta.total} books. Available = on hand minus copies reserved for orders not yet confirmed.</p>}
+      {data && <p className="mt-3 text-[0.8rem] text-sage">{data.meta.total} books. Available = on hand minus copies reserved for orders not yet confirmed.</p>}
     </>
   );
 }

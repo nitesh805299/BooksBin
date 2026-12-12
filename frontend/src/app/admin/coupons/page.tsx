@@ -56,7 +56,7 @@ export default function AdminCouponsPage() {
         ) : !data ? (
           <Spinner />
         ) : data.length === 0 ? (
-          <p className="p-8 text-center text-sm text-slate">No coupons yet.</p>
+          <p className="p-8 text-center text-sm text-sage">No coupons yet.</p>
         ) : (
           <Table>
             <thead>
@@ -74,13 +74,13 @@ export default function AdminCouponsPage() {
                 const expired = new Date(coupon.expiresAt).getTime() < now;
                 return (
                   <tr key={coupon.id}>
-                    <td className="font-semibold tracking-wide text-navy">{coupon.code}</td>
+                    <td className="font-semibold tracking-wide text-pine">{coupon.code}</td>
                     <td>
                       {coupon.discountType === "PERCENTAGE" ? `${Number(coupon.discountValue)}%` : formatINR(coupon.discountValue)}
-                      {coupon.maxDiscountAmount && <span className="block text-[0.78rem] text-slate">up to {formatINR(coupon.maxDiscountAmount)}</span>}
+                      {coupon.maxDiscountAmount && <span className="block text-[0.78rem] text-sage">up to {formatINR(coupon.maxDiscountAmount)}</span>}
                     </td>
                     <td className="tabular-nums">{formatINR(coupon.minimumOrderAmount)}</td>
-                    <td className="text-slate">
+                    <td className="text-sage">
                       {formatDate(coupon.startsAt)} to {formatDate(coupon.expiresAt)}
                     </td>
                     <td className="text-right tabular-nums">
@@ -89,9 +89,9 @@ export default function AdminCouponsPage() {
                     </td>
                     <td>
                       {expired ? (
-                        <span className="text-slate">Expired</span>
+                        <span className="text-sage">Expired</span>
                       ) : (
-                        <button type="button" onClick={() => toggle(coupon)} className={coupon.isActive ? "text-success underline-offset-4 hover:underline" : "text-slate underline-offset-4 hover:underline"}>
+                        <button type="button" onClick={() => toggle(coupon)} className={coupon.isActive ? "text-success underline-offset-4 hover:underline" : "text-sage underline-offset-4 hover:underline"}>
                           {coupon.isActive ? "On" : "Off"}
                         </button>
                       )}

@@ -16,7 +16,7 @@ export default function NewBookPage() {
 
   return (
     <>
-      <Link href="/admin/books" className="text-sm text-slate hover:text-navy hover:underline">
+      <Link href="/admin/books" className="text-sm text-sage hover:text-pine hover:underline">
         Books and stock
       </Link>
       <AdminTitle title="Add a book" description="Saved as a draft unless you choose Published." />

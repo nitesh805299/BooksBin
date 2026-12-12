@@ -38,7 +38,7 @@ function WishlistView() {
   return (
     <div className="mx-auto max-w-[1240px] px-5 pt-10 sm:pt-14">
       <h1 className="text-[clamp(2.2rem,5vw,3.2rem)]">Wishlist</h1>
-      <p className="mt-2 text-slate">Books you saved for later. Prices and stock are current.</p>
+      <p className="mt-2 text-sage">Books you saved for later. Prices and stock are current.</p>
       <div className="mt-10">
         {error ? (
           <ErrorNote>{error}</ErrorNote>

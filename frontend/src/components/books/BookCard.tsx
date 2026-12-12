@@ -14,7 +14,7 @@ export function BookCard({ book, priority = false }: { book: BookSummary; priori
     <article className="group relative flex flex-col">
       <div className="relative">
         <Link href={`/books/${book.id}`} className="block rounded-[3px]" aria-label={`${book.title} by ${book.authorName}`}>
-          <div className="transition-[transform,box-shadow] duration-300 ease-[var(--ease-out-book)] group-hover:-translate-y-1.5 group-hover:shadow-[0_18px_30px_-16px_rgba(20,33,61,0.45)] rounded-[3px] shadow-[0_6px_14px_-10px_rgba(20,33,61,0.35)]">
+          <div className="transition-[transform,box-shadow] duration-300 ease-[var(--ease-out-book)] group-hover:-translate-y-1.5 group-hover:shadow-[0_18px_30px_-16px_rgba(15,31,23,0.45)] rounded-[3px] shadow-[0_6px_14px_-10px_rgba(15,31,23,0.35)]">
             <BookCover title={book.title} authorName={book.authorName} src={book.coverImageUrl} sizes="sm" priority={priority} className={book.inStock ? undefined : "opacity-60 grayscale-[0.4]"} />
           </div>
         </Link>
@@ -22,14 +22,14 @@ export function BookCard({ book, priority = false }: { book: BookSummary; priori
       </div>
 
       <div className="mt-3.5 flex flex-1 flex-col">
-        <h3 className="font-serif text-[1.02rem] leading-snug text-navy">
-          <Link href={`/books/${book.id}`} className="line-clamp-2 decoration-gilt/60 underline-offset-[3px] hover:underline">
+        <h3 className="font-serif text-[1.02rem] leading-snug text-pine">
+          <Link href={`/books/${book.id}`} className="line-clamp-2 decoration-moss/60 underline-offset-[3px] hover:underline">
             {book.title}
           </Link>
         </h3>
-        <p className="mt-0.5 line-clamp-1 text-[0.85rem] text-slate">{book.authorName}</p>
+        <p className="mt-0.5 line-clamp-1 text-[0.85rem] text-sage">{book.authorName}</p>
         {book.rating.count > 0 && book.rating.average !== null && (
-          <p className="mt-1 flex items-center gap-1.5 text-[0.75rem] text-slate">
+          <p className="mt-1 flex items-center gap-1.5 text-[0.75rem] text-sage">
             <Stars value={book.rating.average} className="text-[0.8rem]" />
             <span>({book.rating.count})</span>
           </p>

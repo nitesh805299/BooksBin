@@ -76,7 +76,7 @@ export function AddressForm({
         ))}
       </SelectField>
       <label className="flex items-center gap-2.5 text-sm text-ink sm:col-span-2">
-        <input type="checkbox" name="isDefault" defaultChecked={address?.isDefault} className="size-4 accent-navy" />
+        <input type="checkbox" name="isDefault" defaultChecked={address?.isDefault} className="size-4 accent-pine" />
         Use as my default address
       </label>
       <div className="flex gap-2 sm:col-span-2">
@@ -95,7 +95,7 @@ export function AddressForm({
 
 export function AddressText({ address }: { address: Pick<Address, "addressLine1" | "addressLine2" | "city" | "state" | "postalCode"> }) {
   return (
-    <span className="text-[0.9rem] leading-relaxed text-slate">
+    <span className="text-[0.9rem] leading-relaxed text-sage">
       {address.addressLine1}
       {address.addressLine2 ? `, ${address.addressLine2}` : ""}
       <br />

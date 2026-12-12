@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Admin dashboard ka frame: left mein navy sidebar, right mein kaam ki jagah.
+ * Admin dashboard ka frame: left mein pine sidebar, right mein kaam ki jagah.
  * Storefront se alag, zyada "workspace" jaisa look — dense tables, kam decoration.
  */
 import { BookOpen, LayoutDashboard, Library, LogOut, Menu, MessageSquareText, Package, Store, Ticket, Users, X } from "lucide-react";
@@ -45,8 +45,8 @@ function Shell({ children }: { children: ReactNode }) {
 
   const nav = (
     <nav aria-label="Admin" className="flex h-full flex-col">
-      <Link href="/admin" className="mb-8 inline-flex w-fit rounded-lg bg-paper px-2.5 py-1.5">
-        <Image src="/logo.svg" alt="BooksBin" width={1200} height={420} className="h-9 w-auto" />
+      <Link href="/admin" className="mb-8 inline-flex w-fit">
+        <Image src="/logo-light.svg" alt="BooksBin" width={1200} height={420} className="h-11 w-auto" />
       </Link>
       <ul className="space-y-0.5">
         {NAV.map(({ href, label, icon: Icon }) => {
@@ -78,12 +78,12 @@ function Shell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-dvh bg-[#f6f3ec]">
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 bg-navy px-4 py-6 lg:block">{nav}</aside>
+    <div className="flex min-h-dvh bg-[#e9ebe1]">
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 bg-night px-4 py-6 lg:block">{nav}</aside>
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <button type="button" className="absolute inset-0 bg-navy/40" aria-label="Close menu" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 w-64 bg-navy px-4 py-6">
+          <button type="button" className="absolute inset-0 bg-pine/40" aria-label="Close menu" onClick={() => setOpen(false)} />
+          <aside className="absolute inset-y-0 left-0 w-64 bg-night px-4 py-6">
             <button type="button" onClick={() => setOpen(false)} className="absolute top-4 right-4 grid size-9 place-items-center rounded-full text-paper hover:bg-white/10" aria-label="Close menu">
               <X className="size-4" />
             </button>
@@ -93,10 +93,10 @@ function Shell({ children }: { children: ReactNode }) {
       )}
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-3 border-b border-rule bg-paper px-5 py-3 lg:hidden">
-          <button type="button" onClick={() => setOpen(true)} className="grid size-9 place-items-center rounded-full hover:bg-navy/5" aria-label="Open menu">
+          <button type="button" onClick={() => setOpen(true)} className="grid size-9 place-items-center rounded-full hover:bg-pine/5" aria-label="Open menu">
             <Menu className="size-5" />
           </button>
-          <span className="font-serif text-lg text-navy">Store dashboard</span>
+          <span className="font-serif text-lg text-pine">Store dashboard</span>
         </div>
         <main id="main" className="mx-auto max-w-[1180px] px-5 py-8 sm:px-8 sm:py-10">
           {children}
@@ -111,7 +111,7 @@ export function AdminTitle({ title, description, actions }: { title: string; des
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div>
         <h1 className="text-[2rem]">{title}</h1>
-        {description && <p className="mt-1 text-sm text-slate">{description}</p>}
+        {description && <p className="mt-1 text-sm text-sage">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
@@ -126,7 +126,7 @@ export function Panel({ children, className }: { children: ReactNode; className?
 export function Table({ children }: { children: ReactNode }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[640px] border-collapse text-left text-[0.88rem] [&_td]:border-t [&_td]:border-rule [&_td]:px-4 [&_td]:py-3 [&_th]:px-4 [&_th]:py-2.5 [&_th]:text-[0.78rem] [&_th]:font-semibold [&_th]:text-slate [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-paper">
+      <table className="w-full min-w-[640px] border-collapse text-left text-[0.88rem] [&_td]:border-t [&_td]:border-rule [&_td]:px-4 [&_td]:py-3 [&_th]:px-4 [&_th]:py-2.5 [&_th]:text-[0.78rem] [&_th]:font-semibold [&_th]:text-sage [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-paper">
         {children}
       </table>
     </div>
@@ -141,7 +141,7 @@ export function SearchBox({ value, onChange, placeholder }: { value: string; onC
       onChange={(event) => onChange(event.target.value)}
       placeholder={placeholder}
       aria-label={placeholder}
-      className="h-10 w-full max-w-xs rounded-full border border-rule bg-white px-4 text-sm outline-none focus:border-navy"
+      className="h-10 w-full max-w-xs rounded-full border border-rule bg-white px-4 text-sm outline-none focus:border-pine"
     />
   );
 }
@@ -153,7 +153,7 @@ export function Pager({ page, totalPages, onPage }: { page: number; totalPages: 
       <button type="button" className="rounded-full border border-rule px-3 py-1 disabled:opacity-40" disabled={page <= 1} onClick={() => onPage(page - 1)}>
         Previous
       </button>
-      <span className="text-slate tabular-nums">
+      <span className="text-sage tabular-nums">
         {page} / {totalPages}
       </span>
       <button type="button" className="rounded-full border border-rule px-3 py-1 disabled:opacity-40" disabled={page >= totalPages} onClick={() => onPage(page + 1)}>

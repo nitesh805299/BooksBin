@@ -43,19 +43,19 @@ function CartView() {
           <h2 className="text-xl">Summary</h2>
           <dl className="mt-4 space-y-2 text-[0.92rem]">
             <div className="flex justify-between">
-              <dt className="text-slate">Subtotal, {plural(cart.itemCount, "book")}</dt>
+              <dt className="text-sage">Subtotal, {plural(cart.itemCount, "book")}</dt>
               <dd className="tabular-nums">{formatINR(cart.subtotal)}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-slate">Estimated delivery</dt>
+              <dt className="text-sage">Estimated delivery</dt>
               <dd className="tabular-nums">{shipping === 0 ? "Free" : formatINR(shipping)}</dd>
             </div>
-            <div className="flex justify-between border-t border-linen-deep pt-3 text-base font-semibold text-navy">
+            <div className="flex justify-between border-t border-linen-deep pt-3 text-base font-semibold text-pine">
               <dt>Estimated total</dt>
               <dd className="tabular-nums">{formatINR(subtotal + shipping)}</dd>
             </div>
           </dl>
-          <p className="mt-2 text-[0.8rem] text-slate">Apply a coupon on the next step. The final total is confirmed at checkout.</p>
+          <p className="mt-2 text-[0.8rem] text-sage">Apply a coupon on the next step. The final total is confirmed at checkout.</p>
           <ButtonLink href="/checkout" size="lg" className={`mt-5 w-full ${cart.hasIssues ? "pointer-events-none opacity-50" : ""}`} aria-disabled={cart.hasIssues}>
             Check out
           </ButtonLink>

@@ -25,8 +25,8 @@ function Nav() {
   const { user, signOut } = useStore();
   return (
     <nav aria-label="Account" className="lg:sticky lg:top-28 lg:self-start">
-      <p className="font-serif text-2xl text-navy">{user?.fullName}</p>
-      <p className="truncate text-sm text-slate">{user?.email}</p>
+      <p className="font-serif text-2xl text-pine">{user?.fullName}</p>
+      <p className="truncate text-sm text-sage">{user?.email}</p>
       <ul className="scrollbar-none mt-6 flex gap-1 overflow-x-auto lg:flex-col">
         {LINKS.map((link) => {
           const active = link.href === "/account" ? pathname === "/account" : pathname.startsWith(link.href);
@@ -35,7 +35,7 @@ function Nav() {
               <Link
                 href={link.href}
                 aria-current={active ? "page" : undefined}
-                className={cn("block rounded-lg px-3 py-2 text-[0.92rem] whitespace-nowrap transition-colors", active ? "bg-navy text-paper" : "text-ink hover:bg-linen")}
+                className={cn("block rounded-lg px-3 py-2 text-[0.92rem] whitespace-nowrap transition-colors", active ? "bg-pine text-paper" : "text-ink hover:bg-linen")}
               >
                 {link.label}
               </Link>
@@ -43,7 +43,7 @@ function Nav() {
           );
         })}
         <li>
-          <button type="button" onClick={() => void signOut()} className="block w-full rounded-lg px-3 py-2 text-left text-[0.92rem] whitespace-nowrap text-slate hover:bg-linen hover:text-navy">
+          <button type="button" onClick={() => void signOut()} className="block w-full rounded-lg px-3 py-2 text-left text-[0.92rem] whitespace-nowrap text-sage hover:bg-linen hover:text-pine">
             Sign out
           </button>
         </li>

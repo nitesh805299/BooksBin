@@ -4,12 +4,10 @@ import type { Category } from "@/types/api";
 
 export function SiteFooter({ categories }: { categories: Category[] }) {
   return (
-    <footer className="mt-24 bg-navy text-paper/80">
+    <footer className="mt-24 bg-night text-paper/80">
       <div className="mx-auto grid max-w-[1240px] gap-12 px-5 pt-16 pb-10 md:grid-cols-[1.3fr_1fr_1fr_1fr]">
         <div>
-          <div className="inline-block rounded-xl bg-paper px-3 py-2">
-            <Image src="/logo.svg" alt="BooksBin" width={1200} height={420} className="h-12 w-auto" />
-          </div>
+          <Image src="/logo-light.svg" alt="BooksBin" width={1200} height={420} className="h-16 w-auto" />
           <p className="mt-5 max-w-xs text-sm leading-relaxed text-paper/70">
             An independent online bookshop, shipping across India. Every title on these shelves was picked by one person who reads them.
           </p>

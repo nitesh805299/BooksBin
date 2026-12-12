@@ -47,13 +47,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, transition: { duration: 0.15 } }}
               transition={{ type: "spring", stiffness: 420, damping: 32 }}
-              className="pointer-events-auto flex max-w-md items-center gap-3 rounded-full bg-navy py-2.5 pr-2.5 pl-4 text-sm text-paper shadow-[0_12px_32px_-12px_rgba(20,33,61,0.55)]"
+              className="pointer-events-auto flex max-w-md items-center gap-3 rounded-full bg-pine py-2.5 pr-2.5 pl-4 text-sm text-paper shadow-[0_12px_32px_-12px_rgba(15,31,23,0.55)]"
               role={toast.tone === "error" ? "alert" : "status"}
             >
               {toast.tone === "error" ? (
                 <CircleAlert className="size-4 shrink-0 text-[#f3b4ab]" aria-hidden />
               ) : (
-                <Check className="size-4 shrink-0 text-gilt-soft" aria-hidden />
+                <Check className="size-4 shrink-0 text-mist" aria-hidden />
               )}
               <span>{toast.message}</span>
               <button

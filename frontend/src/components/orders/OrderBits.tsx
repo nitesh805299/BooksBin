@@ -3,15 +3,15 @@ import { cn } from "@/utils/cn";
 import { ORDER_JOURNEY, ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL, formatDateTime } from "@/utils/format";
 
 const STATUS_TONE: Record<OrderStatus, string> = {
-  PENDING: "bg-linen text-navy",
-  CONFIRMED: "bg-[#e5ebf5] text-navy",
-  PROCESSING: "bg-[#e5ebf5] text-navy",
-  SHIPPED: "bg-[#efe7d4] text-[#6b4f1d]",
-  OUT_FOR_DELIVERY: "bg-[#efe7d4] text-[#6b4f1d]",
+  PENDING: "bg-linen text-pine",
+  CONFIRMED: "bg-linen-deep/60 text-pine",
+  PROCESSING: "bg-linen-deep/60 text-pine",
+  SHIPPED: "bg-[#e6e3cf] text-[#4d4a2a]",
+  OUT_FOR_DELIVERY: "bg-[#e6e3cf] text-[#4d4a2a]",
   DELIVERED: "bg-success-soft text-success",
   CANCELLED: "bg-danger-soft text-danger",
-  RETURNED: "bg-linen text-slate",
-  REFUNDED: "bg-linen text-slate",
+  RETURNED: "bg-linen text-sage",
+  REFUNDED: "bg-linen text-sage",
 };
 
 export function StatusPill({ status }: { status: OrderStatus }) {
@@ -20,7 +20,7 @@ export function StatusPill({ status }: { status: OrderStatus }) {
 
 export function PaymentPill({ status }: { status: PaymentStatus | null }) {
   if (!status) return null;
-  const tone = status === "SUCCESS" ? "text-success" : status === "FAILED" ? "text-danger" : status === "INITIATED" ? "text-gilt" : "text-slate";
+  const tone = status === "SUCCESS" ? "text-success" : status === "FAILED" ? "text-danger" : status === "INITIATED" ? "text-moss" : "text-sage";
   return <span className={cn("text-[0.82rem] font-medium", tone)}>{PAYMENT_STATUS_LABEL[status]}</span>;
 }
 
@@ -45,11 +45,11 @@ export function OrderTimeline({ status, history }: { status: OrderStatus; histor
         return (
           <li key={step} className="relative flex flex-col gap-2 pr-2">
             <div className="flex items-center">
-              <span className={cn("z-10 size-3 shrink-0 rounded-full border-2", done ? "border-navy bg-navy" : "border-linen-deep bg-paper")} />
-              {index < ORDER_JOURNEY.length - 1 && <span className={cn("h-0.5 flex-1", index < reached ? "bg-navy" : "bg-linen-deep")} />}
+              <span className={cn("z-10 size-3 shrink-0 rounded-full border-2", done ? "border-pine bg-pine" : "border-linen-deep bg-paper")} />
+              {index < ORDER_JOURNEY.length - 1 && <span className={cn("h-0.5 flex-1", index < reached ? "bg-pine" : "bg-linen-deep")} />}
             </div>
-            <span className={cn("text-[0.82rem]", done ? "font-semibold text-navy" : "text-slate")}>{ORDER_STATUS_LABEL[step]}</span>
-            {when.get(step) && <span className="text-[0.72rem] text-slate">{formatDateTime(when.get(step) ?? "")}</span>}
+            <span className={cn("text-[0.82rem]", done ? "font-semibold text-pine" : "text-sage")}>{ORDER_STATUS_LABEL[step]}</span>
+            {when.get(step) && <span className="text-[0.72rem] text-sage">{formatDateTime(when.get(step) ?? "")}</span>}
           </li>
         );
       })}

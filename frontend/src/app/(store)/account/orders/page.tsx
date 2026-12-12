@@ -51,7 +51,7 @@ export default function OrdersPage() {
           <ul className="space-y-4">
             {orders.map((order) => (
               <li key={order.id}>
-                <Link href={`/account/orders/${order.id}`} className="group flex flex-col gap-4 rounded-2xl border border-rule p-5 transition-colors hover:border-navy/35 hover:bg-white/50 sm:flex-row sm:items-center">
+                <Link href={`/account/orders/${order.id}`} className="group flex flex-col gap-4 rounded-2xl border border-rule p-5 transition-colors hover:border-pine/35 hover:bg-white/50 sm:flex-row sm:items-center">
                   <div className="flex -space-x-5">
                     {order.items.slice(0, 3).map((item) => (
                       <BookCover key={item.id} title={item.title} src={item.coverImageUrl} sizes="sm" className="w-12 ring-2 ring-paper" />
@@ -62,15 +62,15 @@ export default function OrdersPage() {
                       <StatusPill status={order.status} />
                       <PaymentPill status={order.paymentStatus} />
                     </div>
-                    <p className="mt-1.5 truncate font-serif text-[1.05rem] text-navy">
+                    <p className="mt-1.5 truncate font-serif text-[1.05rem] text-pine">
                       {order.items[0]?.title}
-                      {order.items.length > 1 && <span className="font-sans text-sm text-slate"> and {plural(order.items.length - 1, "more book")}</span>}
+                      {order.items.length > 1 && <span className="font-sans text-sm text-sage"> and {plural(order.items.length - 1, "more book")}</span>}
                     </p>
-                    <p className="text-[0.82rem] text-slate">
+                    <p className="text-[0.82rem] text-sage">
                       {order.orderNumber}, placed {formatDate(order.placedAt)}
                     </p>
                   </div>
-                  <p className="font-semibold text-navy tabular-nums">{formatINR(order.totalAmount)}</p>
+                  <p className="font-semibold text-pine tabular-nums">{formatINR(order.totalAmount)}</p>
                 </Link>
               </li>
             ))}

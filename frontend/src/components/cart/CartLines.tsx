@@ -65,12 +65,12 @@ export function CartLines({ cart, onNavigate }: { cart: Cart; onNavigate?: () =>
             <div className="flex min-w-0 flex-1 flex-col">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <Link href={`/books/${item.book.id}`} onClick={onNavigate} className="line-clamp-2 font-serif text-[1.02rem] leading-snug text-navy hover:underline">
+                  <Link href={`/books/${item.book.id}`} onClick={onNavigate} className="line-clamp-2 font-serif text-[1.02rem] leading-snug text-pine hover:underline">
                     {item.book.title}
                   </Link>
-                  <p className="truncate text-[0.82rem] text-slate">{item.book.authorName}</p>
+                  <p className="truncate text-[0.82rem] text-sage">{item.book.authorName}</p>
                 </div>
-                <p className="shrink-0 text-[0.95rem] font-semibold text-navy tabular-nums">{formatINR(item.lineTotal)}</p>
+                <p className="shrink-0 text-[0.95rem] font-semibold text-pine tabular-nums">{formatINR(item.lineTotal)}</p>
               </div>
               {item.issue && <p className="mt-1 text-[0.8rem] font-medium text-danger">{ISSUE_TEXT[item.issue]}</p>}
               <div className="mt-auto flex items-center justify-between pt-3">
@@ -81,7 +81,7 @@ export function CartLines({ cart, onNavigate }: { cart: Cart; onNavigate?: () =>
                   disabled={busyId === item.id || item.issue === "UNAVAILABLE"}
                   label={`Quantity of ${item.book.title}`}
                 />
-                <button type="button" onClick={() => remove(item)} disabled={busyId === item.id} className="text-[0.82rem] text-slate underline-offset-4 hover:text-danger hover:underline">
+                <button type="button" onClick={() => remove(item)} disabled={busyId === item.id} className="text-[0.82rem] text-sage underline-offset-4 hover:text-danger hover:underline">
                   Remove
                 </button>
               </div>

@@ -79,16 +79,16 @@ export function LoginForm() {
       <TextField label="Email" name="email" type="email" autoComplete="email" required error={fieldErrors.email} />
       <TextField label="Password" name="password" type="password" autoComplete="current-password" required error={fieldErrors.password} />
       <div className="flex justify-end">
-        <Link href="/forgot-password" className="text-sm text-navy underline underline-offset-4">
+        <Link href="/forgot-password" className="text-sm text-pine underline underline-offset-4">
           Forgot your password?
         </Link>
       </div>
       <Button type="submit" size="lg" loading={loading} className="w-full">
         Sign in
       </Button>
-      <p className="text-center text-sm text-slate">
+      <p className="text-center text-sm text-sage">
         New to BooksBin?{" "}
-        <Link href={`/register${searchParams.get("next") ? `?next=${encodeURIComponent(searchParams.get("next") ?? "")}` : ""}`} className="font-semibold text-navy underline underline-offset-4">
+        <Link href={`/register${searchParams.get("next") ? `?next=${encodeURIComponent(searchParams.get("next") ?? "")}` : ""}`} className="font-semibold text-pine underline underline-offset-4">
           Create an account
         </Link>
       </p>
@@ -134,9 +134,9 @@ export function RegisterForm() {
       <Button type="submit" size="lg" loading={loading} className="w-full">
         Create account
       </Button>
-      <p className="text-center text-sm text-slate">
+      <p className="text-center text-sm text-sage">
         Already have an account?{" "}
-        <Link href="/login" className="font-semibold text-navy underline underline-offset-4">
+        <Link href="/login" className="font-semibold text-pine underline underline-offset-4">
           Sign in
         </Link>
       </p>
@@ -168,8 +168,8 @@ export function ForgotPasswordForm() {
     return (
       <div className="space-y-4 text-center">
         <p className="text-ink">If an account exists for that email, we have sent a link to reset your password. It works for 30 minutes.</p>
-        <p className="text-sm text-slate">This demo store has no email service yet: the link is printed in the backend server log.</p>
-        <Link href="/login" className="inline-block font-semibold text-navy underline underline-offset-4">
+        <p className="text-sm text-sage">This demo store has no email service yet: the link is printed in the backend server log.</p>
+        <Link href="/login" className="inline-block font-semibold text-pine underline underline-offset-4">
           Back to sign in
         </Link>
       </div>
@@ -212,9 +212,9 @@ export function ResetPasswordForm() {
 
   if (!token) {
     return (
-      <p className="text-center text-slate">
+      <p className="text-center text-sage">
         This reset link is incomplete.{" "}
-        <Link href="/forgot-password" className="font-semibold text-navy underline underline-offset-4">
+        <Link href="/forgot-password" className="font-semibold text-pine underline underline-offset-4">
           Request a new one
         </Link>
         .

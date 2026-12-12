@@ -15,7 +15,7 @@ export function BookPurchasePanel({ book }: { book: BookDetail }) {
       <p className="mb-4 text-[0.9rem]">
         {book.inStock ? (
           book.lowStock ? (
-            <span className="font-medium text-gilt">Only {book.availableStock} {book.availableStock === 1 ? "copy" : "copies"} left</span>
+            <span className="font-medium text-moss">Only {book.availableStock} {book.availableStock === 1 ? "copy" : "copies"} left</span>
           ) : (
             <span className="font-medium text-success">In stock, ships in 2 to 3 days</span>
           )

@@ -70,7 +70,7 @@ function Drawer() {
     <AnimatePresence>
       {cartOpen && (
         <div className="fixed inset-0 z-[60]">
-          <motion.button type="button" aria-label="Close bag" className="absolute inset-0 bg-navy/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={close} />
+          <motion.button type="button" aria-label="Close bag" className="absolute inset-0 bg-pine/40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={close} />
           <motion.div
             ref={panelRef}
             role="dialog"
@@ -80,21 +80,21 @@ function Drawer() {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", stiffness: 380, damping: 40 }}
-            className="absolute inset-y-0 right-0 flex w-full max-w-[26rem] flex-col bg-paper shadow-[-24px_0_48px_-24px_rgba(20,33,61,0.35)]"
+            className="absolute inset-y-0 right-0 flex w-full max-w-[26rem] flex-col bg-paper shadow-[-24px_0_48px_-24px_rgba(15,31,23,0.35)]"
           >
             <div className="flex items-center justify-between border-b border-rule px-6 py-4">
               <h2 className="text-2xl">
-                Your bag {cart && cart.itemCount > 0 && <span className="font-sans text-base text-slate">({cart.itemCount})</span>}
+                Your bag {cart && cart.itemCount > 0 && <span className="font-sans text-base text-sage">({cart.itemCount})</span>}
               </h2>
-              <button type="button" onClick={close} className="grid size-10 place-items-center rounded-full hover:bg-navy/5" aria-label="Close bag">
+              <button type="button" onClick={close} className="grid size-10 place-items-center rounded-full hover:bg-pine/5" aria-label="Close bag">
                 <X className="size-5" />
               </button>
             </div>
 
             {empty ? (
               <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
-                <p className="font-serif text-2xl text-navy">Your bag is empty</p>
-                <p className="mt-2 text-sm text-slate">Books you add will wait here until you check out.</p>
+                <p className="font-serif text-2xl text-pine">Your bag is empty</p>
+                <p className="mt-2 text-sm text-sage">Books you add will wait here until you check out.</p>
                 <ButtonLink href="/shop" className="mt-6" onClick={close}>
                   Browse the shop
                 </ButtonLink>
@@ -105,7 +105,7 @@ function Drawer() {
                   <div className="border-b border-rule bg-linen/60 px-6 py-3 text-[0.85rem] text-ink">
                     Add {formatINR(toFree)} more for free delivery.
                     <div className="mt-2 h-1 overflow-hidden rounded-full bg-linen-deep">
-                      <motion.div className="h-full rounded-full bg-gilt" initial={false} animate={{ width: `${Math.min(100, (subtotal / FREE_SHIPPING_ABOVE) * 100)}%` }} transition={{ duration: 0.5, ease: "easeOut" }} />
+                      <motion.div className="h-full rounded-full bg-moss" initial={false} animate={{ width: `${Math.min(100, (subtotal / FREE_SHIPPING_ABOVE) * 100)}%` }} transition={{ duration: 0.5, ease: "easeOut" }} />
                     </div>
                   </div>
                 ) : (
@@ -116,10 +116,10 @@ function Drawer() {
                 </div>
                 <div className="border-t border-rule px-6 pt-4 pb-6">
                   <div className="flex items-baseline justify-between">
-                    <span className="text-slate">Subtotal, {plural(cart.itemCount, "book")}</span>
-                    <span className="font-serif text-2xl text-navy tabular-nums">{formatINR(cart.subtotal)}</span>
+                    <span className="text-sage">Subtotal, {plural(cart.itemCount, "book")}</span>
+                    <span className="font-serif text-2xl text-pine tabular-nums">{formatINR(cart.subtotal)}</span>
                   </div>
-                  <p className="mt-1 text-[0.8rem] text-slate">Delivery and coupons are worked out at checkout.</p>
+                  <p className="mt-1 text-[0.8rem] text-sage">Delivery and coupons are worked out at checkout.</p>
                   <div className="mt-4 grid grid-cols-2 gap-3">
                     <ButtonLink href="/cart" variant="secondary" onClick={close}>
                       View bag

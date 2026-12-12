@@ -44,7 +44,7 @@ function Orders() {
                 setPage(1);
                 router.replace(value ? `/admin/orders?status=${value}` : "/admin/orders");
               }}
-              className={cn("rounded-full px-3 py-1.5 text-[0.8rem] whitespace-nowrap transition-colors", status === value ? "bg-navy text-paper" : "bg-white text-ink hover:bg-linen")}
+              className={cn("rounded-full px-3 py-1.5 text-[0.8rem] whitespace-nowrap transition-colors", status === value ? "bg-pine text-paper" : "bg-white text-ink hover:bg-linen")}
             >
               {value ? ORDER_STATUS_LABEL[value] : "All"}
             </button>
@@ -57,7 +57,7 @@ function Orders() {
         ) : !data ? (
           <Spinner />
         ) : data.items.length === 0 ? (
-          <p className="p-8 text-center text-sm text-slate">No orders match this filter.</p>
+          <p className="p-8 text-center text-sm text-sage">No orders match this filter.</p>
         ) : (
           <>
             <Table>
@@ -76,19 +76,19 @@ function Orders() {
                 {data.items.map((order) => (
                   <tr key={order.id}>
                     <td>
-                      <Link href={`/admin/orders/${order.id}`} className="font-semibold text-navy hover:underline">
+                      <Link href={`/admin/orders/${order.id}`} className="font-semibold text-pine hover:underline">
                         {order.orderNumber}
                       </Link>
                     </td>
                     <td>
                       {order.customer.fullName}
-                      <span className="block text-[0.78rem] text-slate">{order.shippingAddress.city}</span>
+                      <span className="block text-[0.78rem] text-sage">{order.shippingAddress.city}</span>
                     </td>
-                    <td className="text-slate">{formatDate(order.placedAt)}</td>
+                    <td className="text-sage">{formatDate(order.placedAt)}</td>
                     <td className="tabular-nums">{order.itemCount}</td>
                     <td><StatusPill status={order.status} /></td>
                     <td>
-                      <span className="block text-[0.78rem] text-slate">{order.paymentMethod === "COD" ? "COD" : "Online"}</span>
+                      <span className="block text-[0.78rem] text-sage">{order.paymentMethod === "COD" ? "COD" : "Online"}</span>
                       <PaymentPill status={order.paymentStatus} />
                     </td>
                     <td className="text-right font-semibold tabular-nums">{formatINR(order.totalAmount)}</td>
