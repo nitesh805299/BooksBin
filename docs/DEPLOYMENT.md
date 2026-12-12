@@ -78,8 +78,10 @@ Admin ka password khud chuno aur kahin safe rakho.
 
 ## Kuch zaroori baatein
 
-- **Pehli request dheemi:** Render free server so jaata hai. 15 minute baad pehla page 30-50 second le
-  sakta hai. Personal project ke liye theek hai.
+- **Pehli request dheemi:** Render free server 15 minute bina request ke so jaata hai. Isse bachne ke
+  liye `.github/workflows/keep-alive.yml` har 10 minute par `/api/health` ko ping karta hai. Isko chalane
+  ke liye GitHub repo → Settings → Secrets and variables → Actions → **Variables** mein `BACKEND_URL`
+  (Render ka URL) daalo. Ek service 24×7 jaagi rahe to bhi Render ke 750 free ghante/mahina mein aati hai.
 - **Payment demo hai:** `PAYMENT_PROVIDER=demo` — koi asli paisa nahi lagta. Asli gateway (jaise
   Razorpay) ke liye merchant account, KYC aur `PaymentService` mein unka webhook format jodna hoga.
 - **Email:** abhi koi email service nahi. Password-reset link Render ke **Logs** mein dikhta hai.

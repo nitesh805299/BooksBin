@@ -35,3 +35,8 @@ Thumbs.db
 
 # GitHub CLI login sirf is project ke liye (token yahin rehta hai) — kabhi commit nahi
 .gh/
+
+# Deploy CLIs ke logins sirf is project ke liye — kabhi commit nahi
+.neon/
+.vercel-cli/
+.vercel/
