@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { BookCard, BookCardSkeleton, BookGrid } from "@/components/books/BookCard";
 import { BookCover } from "@/components/books/BookCover";
 import { CategorySpines } from "@/components/home/CategorySpines";
-import { HeroShelf } from "@/components/home/HeroShelf";
+import { HeroBooks3D } from "@/components/home/HeroBooks3D";
 import { SectionHeading } from "@/components/home/SectionHeading";
 import { ButtonLink } from "@/components/ui/Button";
 import { getCachedCategories, getCachedShelf } from "@/services/catalogue.cached";
@@ -18,24 +18,28 @@ export default async function HomePage() {
   return (
     <>
       {/* ── Hero ── */}
-      <section className="mx-auto grid max-w-[1240px] items-end gap-12 px-5 pt-12 pb-16 sm:pt-16 lg:grid-cols-[0.95fr_1.05fr] lg:gap-14 lg:pt-20 lg:pb-24">
-        <div className="max-w-xl pb-2">
-          <h1 className="text-[clamp(2.6rem,6vw,4.4rem)] leading-[1.02]">
-            {totalBooks > 0 ? `${totalBooks} books,` : "Good books,"} chosen to be read.
-          </h1>
-          <p className="mt-6 max-w-md text-[1.08rem] leading-relaxed text-ink/80">
-            Premchand and Murakami on the same shelf. Self-help that earns its place, thrillers that keep you up. Delivered anywhere in India.
-          </p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <ButtonLink href="/shop" size="lg">
-              Browse the shop
-            </ButtonLink>
-            <ButtonLink href="/shop?sort=popularity" size="lg" variant="secondary">
-              See bestsellers
-            </ButtonLink>
+      <section className="relative overflow-hidden">
+        <div className="mx-auto grid max-w-[1240px] items-center gap-6 px-5 pt-10 pb-12 sm:pt-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-8 lg:pt-16 lg:pb-20">
+          <div className="relative z-10 max-w-xl">
+            {/* Headline ki lines ek ke baad ek upar uthti hain (CSS, bina JS ke). */}
+            <h1 className="text-[clamp(2.6rem,6vw,4.5rem)] leading-[1.02]">
+              <span className="block animate-[hero-rise_0.8s_var(--ease-out-book)_both]">{totalBooks > 0 ? `${totalBooks} books,` : "Good books,"}</span>
+              <span className="block animate-[hero-rise_0.8s_var(--ease-out-book)_0.08s_both]">chosen to be read.</span>
+            </h1>
+            <p className="mt-6 max-w-md animate-[hero-rise_0.8s_var(--ease-out-book)_0.16s_both] text-[1.08rem] leading-relaxed text-ink/80">
+              Premchand and Murakami on the same shelf. Self-help that earns its place, thrillers that keep you up. Delivered anywhere in India.
+            </p>
+            <div className="mt-9 flex animate-[hero-rise_0.8s_var(--ease-out-book)_0.24s_both] flex-wrap gap-3">
+              <ButtonLink href="/shop" size="lg">
+                Browse the shop
+              </ButtonLink>
+              <ButtonLink href="/shop?sort=popularity" size="lg" variant="secondary">
+                See bestsellers
+              </ButtonLink>
+            </div>
           </div>
+          {bestsellers.length > 0 && <HeroBooks3D books={bestsellers} />}
         </div>
-        {bestsellers.length > 0 && <HeroShelf books={bestsellers} />}
       </section>
 
       {/* ── Store promises ── */}

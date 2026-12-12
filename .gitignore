@@ -32,3 +32,6 @@ Thumbs.db
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# GitHub CLI login sirf is project ke liye (token yahin rehta hai) — kabhi commit nahi
+.gh/

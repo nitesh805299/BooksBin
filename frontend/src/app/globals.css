@@ -100,17 +100,13 @@
   }
 }
 
-/* Hero shelf: kitaab upar se aakar shelf par tikti hai, halka sa "bounce". */
-@keyframes shelf-drop {
-  0% {
+/* Hero headline: har line neeche se halki si upar uthti hai. */
+@keyframes hero-rise {
+  from {
     opacity: 0;
-    transform: translateY(-36px);
+    transform: translateY(18px);
   }
-  70% {
-    opacity: 1;
-    transform: translateY(3px);
-  }
-  100% {
+  to {
     opacity: 1;
     transform: translateY(0);
   }
