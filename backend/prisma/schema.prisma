@@ -1,0 +1,432 @@
+// BooksBin database schema.
+//
+// Yeh file "Database Design v1.0" document ka Prisma version hai.
+// Har `model` = PostgreSQL ki ek table. Har field = ek column.
+//
+// Naming:
+//   - Code mein camelCase (fullName), database mein snake_case (full_name).
+//     `@map` / `@@map` yeh translation karte hain.
+//
+// Schema badalne ke baad:  npx prisma migrate dev --name <change_ka_naam>
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────────── Enums ─────────────────────────────
+// Enum = ek column jisme sirf yahi fixed values aa sakti hain.
+// Database khud galat value ko reject kar deta hai.
+
+enum UserRole {
+  CUSTOMER
+  ADMIN
+}
+
+enum AccountStatus {
+  ACTIVE
+  BLOCKED
+  DEACTIVATED
+}
+
+enum BookStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum BookSource {
+  MANUAL
+  GOOGLE_BOOKS
+  OPEN_LIBRARY
+}
+
+enum MovementType {
+  RECEIPT
+  SALE
+  RETURN
+  ADJUSTMENT
+  RESERVATION_RELEASE
+}
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED
+}
+
+enum PaymentMethod {
+  ONLINE
+  COD
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+  RETURNED
+  REFUNDED
+}
+
+enum PaymentStatus {
+  INITIATED
+  PENDING
+  SUCCESS
+  FAILED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// ───────────────────────── Users & identity ─────────────────────────
+
+/// Customer aur Admin dono isi table mein hain; `role` unhe alag karta hai.
+model User {
+  id              String        @id @default(uuid()) @db.Uuid
+  fullName        String        @map("full_name") @db.VarChar(120)
+  /// Hamesha lowercase mein save hota hai, isliye "A@x.com" aur "a@x.com" duplicate nahi ban sakte.
+  email           String        @unique @db.VarChar(255)
+  phone           String?       @db.VarChar(20)
+  /// Password kabhi plain text mein nahi — sirf bcrypt hash. Google-only login ke liye NULL.
+  passwordHash    String?       @map("password_hash")
+  role            UserRole      @default(CUSTOMER)
+  isEmailVerified Boolean       @default(false) @map("is_email_verified")
+  accountStatus   AccountStatus @default(ACTIVE) @map("account_status")
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  oauthAccounts      OAuthAccount[]
+  addresses          Address[]
+  cart               Cart?
+  wishlist           Wishlist?
+  orders             Order[]
+  reviews            Review[]
+  inventoryMovements InventoryMovement[]
+  statusChanges      OrderStatusHistory[]
+
+  @@map("users")
+}
+
+/// Google jaise external login ki mapping.
+model OAuthAccount {
+  id                String   @id @default(uuid()) @db.Uuid
+  userId            String   @map("user_id") @db.Uuid
+  provider          String   @db.VarChar(30)
+  providerAccountId String   @map("provider_account_id") @db.VarChar(255)
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+  @@map("oauth_accounts")
+}
+
+model Address {
+  id            String   @id @default(uuid()) @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  recipientName String   @map("recipient_name") @db.VarChar(120)
+  phone         String   @db.VarChar(20)
+  addressLine1  String   @map("address_line1") @db.VarChar(255)
+  addressLine2  String?  @map("address_line2") @db.VarChar(255)
+  city          String   @db.VarChar(100)
+  state         String   @db.VarChar(100)
+  postalCode    String   @map("postal_code") @db.VarChar(12)
+  country       String   @default("IN") @db.VarChar(2)
+  isDefault     Boolean  @default(false) @map("is_default")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orders Order[]
+
+  @@index([userId])
+  @@map("addresses")
+}
+
+// ───────────────────────────── Catalogue ─────────────────────────────
+
+model Category {
+  id           String  @id @default(uuid()) @db.Uuid
+  name         String  @unique @db.VarChar(120)
+  slug         String  @unique @db.VarChar(140)
+  description  String?
+  displayOrder Int     @default(0) @map("display_order")
+  isActive     Boolean @default(true) @map("is_active")
+
+  books Book[]
+
+  @@map("categories")
+}
+
+model Book {
+  id            String      @id @default(uuid()) @db.Uuid
+  categoryId    String      @map("category_id") @db.Uuid
+  title         String      @db.VarChar(255)
+  subtitle      String?     @db.VarChar(255)
+  authorName    String      @map("author_name") @db.VarChar(255)
+  publisher     String?     @db.VarChar(180)
+  isbn10        String?     @map("isbn_10") @db.VarChar(20)
+  isbn13        String?     @map("isbn_13") @db.VarChar(20)
+  language      String?     @db.VarChar(50)
+  description   String?
+  coverImageUrl String?     @map("cover_image_url")
+  /// Paise ke liye hamesha Decimal (NUMERIC) — float kabhi nahi, warna rounding galat hoti hai.
+  mrp           Decimal     @db.Decimal(12, 2)
+  sellingPrice  Decimal     @map("selling_price") @db.Decimal(12, 2)
+  status        BookStatus  @default(ACTIVE)
+  source        BookSource?
+  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  /// onDelete: Restrict = jab tak category mein books hain, category delete nahi ho sakti.
+  category           Category            @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  inventory          Inventory?
+  inventoryMovements InventoryMovement[]
+  cartItems          CartItem[]
+  wishlistItems      WishlistItem[]
+  orderItems         OrderItem[]
+  reviews            Review[]
+
+  @@index([title])
+  @@index([authorName])
+  @@index([categoryId])
+  @@index([isbn13])
+  @@index([status, createdAt])
+  @@map("books")
+}
+
+/// Har book ka ek hi stock record (1 : 1).
+/// Available stock = quantityOnHand - quantityReserved
+model Inventory {
+  id               String   @id @default(uuid()) @db.Uuid
+  bookId           String   @unique @map("book_id") @db.Uuid
+  quantityOnHand   Int      @default(0) @map("quantity_on_hand")
+  quantityReserved Int      @default(0) @map("quantity_reserved")
+  reorderLevel     Int      @default(0) @map("reorder_level")
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@map("inventory")
+}
+
+/// Stock ke har badlaav ka audit record — "kab, kitna, kyun, kisne".
+model InventoryMovement {
+  id             String       @id @default(uuid()) @db.Uuid
+  bookId         String       @map("book_id") @db.Uuid
+  movementType   MovementType @map("movement_type")
+  quantityChange Int          @map("quantity_change")
+  referenceType  String?      @map("reference_type") @db.VarChar(30)
+  referenceId    String?      @map("reference_id") @db.Uuid
+  note           String?
+  createdBy      String?      @map("created_by") @db.Uuid
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  book  Book  @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  actor User? @relation(fields: [createdBy], references: [id], onDelete: SetNull)
+
+  @@index([bookId, createdAt])
+  @@map("inventory_movements")
+}
+
+// ─────────────────────────── Cart & wishlist ───────────────────────────
+
+model Cart {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @map("user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items CartItem[]
+
+  @@map("carts")
+}
+
+model CartItem {
+  id       String   @id @default(uuid()) @db.Uuid
+  cartId   String   @map("cart_id") @db.Uuid
+  bookId   String   @map("book_id") @db.Uuid
+  quantity Int
+  addedAt  DateTime @default(now()) @map("added_at") @db.Timestamptz(6)
+
+  cart Cart @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  /// Ek cart mein ek book ki ek hi line — dobara add karne par quantity badhti hai.
+  @@unique([cartId, bookId])
+  @@map("cart_items")
+}
+
+model Wishlist {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @map("user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user  User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items WishlistItem[]
+
+  @@map("wishlists")
+}
+
+model WishlistItem {
+  id         String   @id @default(uuid()) @db.Uuid
+  wishlistId String   @map("wishlist_id") @db.Uuid
+  bookId     String   @map("book_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  wishlist Wishlist @relation(fields: [wishlistId], references: [id], onDelete: Cascade)
+  book     Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@unique([wishlistId, bookId])
+  @@map("wishlist_items")
+}
+
+// ───────────────────────────── Promotions ─────────────────────────────
+
+model Coupon {
+  id                 String       @id @default(uuid()) @db.Uuid
+  /// Hamesha UPPERCASE mein save hota hai.
+  code               String       @unique @db.VarChar(40)
+  discountType       DiscountType @map("discount_type")
+  discountValue      Decimal      @map("discount_value") @db.Decimal(12, 2)
+  minimumOrderAmount Decimal      @default(0) @map("minimum_order_amount") @db.Decimal(12, 2)
+  maxDiscountAmount  Decimal?     @map("max_discount_amount") @db.Decimal(12, 2)
+  startsAt           DateTime     @map("starts_at") @db.Timestamptz(6)
+  expiresAt          DateTime     @map("expires_at") @db.Timestamptz(6)
+  usageLimit         Int?         @map("usage_limit")
+  isActive           Boolean      @default(true) @map("is_active")
+
+  orders Order[]
+
+  @@map("coupons")
+}
+
+// ───────────────────────── Orders & payments ─────────────────────────
+
+/// Order header. Address aur totals ka "snapshot" yahin save hota hai, taaki
+/// baad mein customer address badle ya book ka price badle to purana order na badle.
+model Order {
+  id                String        @id @default(uuid()) @db.Uuid
+  orderNumber       String        @unique @map("order_number") @db.VarChar(30)
+  userId            String        @map("user_id") @db.Uuid
+  addressId         String?       @map("address_id") @db.Uuid
+  couponId          String?       @map("coupon_id") @db.Uuid
+  shippingRecipient String        @map("shipping_recipient") @db.VarChar(120)
+  shippingPhone     String        @map("shipping_phone") @db.VarChar(20)
+  shippingAddress   Json          @map("shipping_address")
+  subtotal          Decimal       @db.Decimal(12, 2)
+  discountAmount    Decimal       @default(0) @map("discount_amount") @db.Decimal(12, 2)
+  shippingAmount    Decimal       @default(0) @map("shipping_amount") @db.Decimal(12, 2)
+  taxAmount         Decimal       @default(0) @map("tax_amount") @db.Decimal(12, 2)
+  totalAmount       Decimal       @map("total_amount") @db.Decimal(12, 2)
+  paymentMethod     PaymentMethod @map("payment_method")
+  orderStatus       OrderStatus   @default(PENDING) @map("order_status")
+  placedAt          DateTime      @default(now()) @map("placed_at") @db.Timestamptz(6)
+  createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  /// Restrict: jis user ke orders hain use delete nahi kar sakte (order history safe rehti hai).
+  user          User                 @relation(fields: [userId], references: [id], onDelete: Restrict)
+  address       Address?             @relation(fields: [addressId], references: [id], onDelete: SetNull)
+  coupon        Coupon?              @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  items         OrderItem[]
+  payments      Payment[]
+  statusHistory OrderStatusHistory[]
+
+  @@index([userId, createdAt])
+  @@index([orderStatus])
+  @@map("orders")
+}
+
+model OrderItem {
+  id                String  @id @default(uuid()) @db.Uuid
+  orderId           String  @map("order_id") @db.Uuid
+  bookId            String  @map("book_id") @db.Uuid
+  bookTitleSnapshot String  @map("book_title_snapshot") @db.VarChar(255)
+  isbnSnapshot      String? @map("isbn_snapshot") @db.VarChar(20)
+  quantity          Int
+  unitPrice         Decimal @map("unit_price") @db.Decimal(12, 2)
+  lineTotal         Decimal @map("line_total") @db.Decimal(12, 2)
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  /// Restrict: jo book kisi order mein bik chuki hai use delete nahi, sirf ARCHIVE kar sakte hain.
+  book  Book  @relation(fields: [bookId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([bookId])
+  @@map("order_items")
+}
+
+/// Har payment attempt ka record. Card number / CVV / UPI PIN kabhi store nahi hote —
+/// sirf gateway ka reference ID.
+model Payment {
+  id                 String        @id @default(uuid()) @db.Uuid
+  orderId            String        @map("order_id") @db.Uuid
+  provider           String?       @db.VarChar(40)
+  providerPaymentId  String?       @unique @map("provider_payment_id") @db.VarChar(150)
+  paymentMethod      PaymentMethod @map("payment_method")
+  amount             Decimal       @db.Decimal(12, 2)
+  status             PaymentStatus
+  paidAt             DateTime?     @map("paid_at") @db.Timestamptz(6)
+  gatewayResponseRef String?       @map("gateway_response_ref")
+  createdAt          DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@map("payments")
+}
+
+model OrderStatusHistory {
+  id        String       @id @default(uuid()) @db.Uuid
+  orderId   String       @map("order_id") @db.Uuid
+  oldStatus OrderStatus? @map("old_status")
+  newStatus OrderStatus  @map("new_status")
+  note      String?
+  changedBy String?      @map("changed_by") @db.Uuid
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  actor User? @relation(fields: [changedBy], references: [id], onDelete: SetNull)
+
+  @@index([orderId, createdAt])
+  @@map("order_status_history")
+}
+
+// ───────────────────────────── Reviews ─────────────────────────────
+
+model Review {
+  id         String       @id @default(uuid()) @db.Uuid
+  userId     String       @map("user_id") @db.Uuid
+  bookId     String       @map("book_id") @db.Uuid
+  rating     Int          @db.SmallInt
+  reviewText String?      @map("review_text")
+  status     ReviewStatus @default(PENDING)
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  /// Ek user ek book par ek hi review de sakta hai.
+  @@unique([userId, bookId])
+  @@index([bookId, status])
+  @@map("reviews")
+}

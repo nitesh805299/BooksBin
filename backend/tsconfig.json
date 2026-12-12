@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    // Kaun sa JavaScript version output hoga
+    "target": "ES2022",
+    "lib": ["ES2022"],
+
+    // Node.js ka module system. package.json mein "type": "module" nahi hai,
+    // isliye output CommonJS (require/module.exports) banega.
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+
+    // src/ ka TypeScript -> dist/ ka JavaScript
+    "rootDir": "src",
+    "outDir": "dist",
+
+    // Strict mode: TypeScript zyada galtiyan pakadta hai
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "sourceMap": true,
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules", "dist"]
+}

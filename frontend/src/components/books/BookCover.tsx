@@ -1,0 +1,54 @@
+/**
+ * Book cover. Har cover ek fixed 2:3 frame mein rehta hai, isliye image load hone par
+ * page "jump" nahi karta (no layout shift). Cover na ho ya load na ho to typographic fallback.
+ *
+ * `<img>` jaan-boojh kar use kiya hai: covers Open Library ke server se aate hain aur
+ * free hosting par Next.js image optimisation ki limit jaldi khatam ho jaati hai.
+ */
+"use client";
+
+import { useState } from "react";
+import { cn } from "@/utils/cn";
+
+const FALLBACK_TINTS = ["#1f2f52", "#3b4a3f", "#5a3b2e", "#2e3f4f", "#4a3a55", "#5b4a2c"];
+
+interface BookCoverProps {
+  title: string;
+  authorName?: string | null | undefined;
+  src: string | null | undefined;
+  className?: string;
+  sizes?: "sm" | "md" | "lg";
+  priority?: boolean;
+}
+
+export function BookCover({ title, authorName, src, className, sizes = "md", priority = false }: BookCoverProps) {
+  const [failed, setFailed] = useState(false);
+  const tint = FALLBACK_TINTS[(title.charCodeAt(0) + title.length) % FALLBACK_TINTS.length];
+  // Open Library: -S / -M / -L sizes. Chhoti jagah par chhoti image (kam data).
+  const url = src && sizes !== "lg" ? src.replace(/-L\.jpg$/, sizes === "sm" ? "-M.jpg" : "-L.jpg") : src;
+
+  return (
+    <div className={cn("relative aspect-[2/3] overflow-hidden rounded-[3px] bg-linen", className)}>
+      {url && !failed ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={url}
+          alt={`Cover of ${title}`}
+          loading={priority ? "eager" : "lazy"}
+          decoding="async"
+          fetchPriority={priority ? "high" : "auto"}
+          onError={() => setFailed(true)}
+          className="absolute inset-0 size-full object-cover"
+        />
+      ) : (
+        <div className="absolute inset-0 flex flex-col justify-between p-[9%] text-paper" style={{ backgroundColor: tint }} aria-label={`Cover of ${title}`} role="img">
+          <span className="font-serif text-[clamp(0.8rem,1.6vw,1.15rem)] leading-tight">{title}</span>
+          {authorName && <span className="text-[0.7rem] opacity-70">{authorName}</span>}
+        </div>
+      )}
+      {/* Kitaab ki jild (spine) ka halka shadow — cover ko flat image se kitaab jaisa banata hai. */}
+      <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-[6%] bg-gradient-to-r from-black/25 via-white/10 to-transparent" />
+      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[3px] ring-1 ring-black/10 ring-inset" />
+    </div>
+  );
+}
