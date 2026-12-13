@@ -8,7 +8,9 @@ services:
     plan: free
     region: singapore
     rootDir: backend
-    buildCommand: npm ci && npm run build
+    # NODE_ENV=production mein npm devDependencies chhod deta hai, par build ko TypeScript, @types aur
+    # Prisma CLI chahiye (start command ka `prisma migrate deploy` bhi) — isliye --include=dev.
+    buildCommand: npm ci --include=dev && npm run build
     # Har deploy par pehle pending migrations lagti hain, phir server start hota hai.
     startCommand: npx prisma migrate deploy && node dist/server.js
     healthCheckPath: /api/health
