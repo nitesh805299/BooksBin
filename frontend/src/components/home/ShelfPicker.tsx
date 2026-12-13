@@ -395,7 +395,7 @@ export function ShelfPicker({ picks }: { picks: ShelfPick[] }) {
     <section
       ref={sectionRef}
       aria-label="Pick a shelf"
-      className="relative h-[100svh] min-h-[640px] max-h-[1000px] overflow-hidden transition-colors duration-0"
+      className="relative isolate h-[100svh] min-h-[640px] max-h-[1000px] overflow-hidden transition-colors duration-0"
       style={{ backgroundColor: colour.bg, color: colour.ink }}
     >
       {/* Naya rang yahan se phailta hai */}

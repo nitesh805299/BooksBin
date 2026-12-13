@@ -5,12 +5,14 @@
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { getCachedCategories } from "@/services/catalogue.cached";
 
 export default async function StoreLayout({ children }: LayoutProps<"/">) {
   const categories = await getCachedCategories();
   return (
     <>
+      <SmoothScroll />
       <SiteHeader categories={categories} />
       <main id="main" className="flex-1">
         {children}

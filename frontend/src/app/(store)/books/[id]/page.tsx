@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { BookCard, BookGrid } from "@/components/books/BookCard";
+import { BookCard, BookGrid, Stamp } from "@/components/books/BookCard";
 import { BookCover } from "@/components/books/BookCover";
 import { BookPurchasePanel } from "@/components/books/BookPurchasePanel";
 import { Price, Stars } from "@/components/books/Price";
@@ -65,8 +65,11 @@ async function BookDetail({ params }: { params: Params }) {
 
         <div className="mt-8 grid gap-10 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20">
           <div className="mx-auto w-full max-w-[22rem] md:sticky md:top-28 md:self-start">
-            <div className="shadow-[0_30px_50px_-28px_rgba(15,31,23,0.55)]">
-              <BookCover title={book.title} authorName={book.authorName} src={book.coverImageUrl} sizes="lg" priority />
+            <div className="gb-card watermark-light p-4 shadow-[0_30px_50px_-28px_rgba(15,31,23,0.55)]">
+              <div className="relative overflow-hidden rounded-[6px] shadow-[0_18px_30px_-18px_rgba(15,31,23,0.6)]">
+                <BookCover title={book.title} authorName={book.authorName} src={book.coverImageUrl} sizes="lg" priority />
+                <Stamp />
+              </div>
             </div>
           </div>
 

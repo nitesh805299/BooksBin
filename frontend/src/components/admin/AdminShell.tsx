@@ -1,26 +1,38 @@
 "use client";
 
 /**
- * Admin dashboard ka frame: left mein pine sidebar, right mein kaam ki jagah.
- * Storefront se alag, zyada "workspace" jaisa look — dense tables, kam decoration.
+ * Admin dashboard ka frame: left mein glass sidebar (Aurora reference), right mein kaam ki jagah.
+ * Sidebar ke badge aur ring asli data se (pending orders, stock alerts, delivered share).
  */
-import { BookOpen, LayoutDashboard, Library, LogOut, Menu, MessageSquareText, Package, Store, Ticket, Users, X } from "lucide-react";
-import Image from "next/image";
+import { BookOpen, LayoutDashboard, Library, LogOut, Menu, MessageSquareText, Package, Plus, Store, Ticket, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useState, type ReactNode } from "react";
 import { RequireAuth } from "@/components/auth/RequireAuth";
 import { useStore } from "@/components/providers/StoreProvider";
+import {
+  RailButton,
+  SidebarHeader,
+  SidebarItem,
+  SidebarNav,
+  SidebarPanel,
+  SidebarPromo,
+  SidebarRow,
+  SidebarSection,
+  SidebarUser,
+} from "@/components/ui/GlassSidebar";
+import { useApi } from "@/hooks/useApi";
+import type { Dashboard } from "@/types/api";
 import { cn } from "@/utils/cn";
 
 const NAV = [
-  { href: "/admin", label: "Overview", icon: LayoutDashboard },
-  { href: "/admin/orders", label: "Orders", icon: Package },
-  { href: "/admin/books", label: "Books and stock", icon: BookOpen },
-  { href: "/admin/categories", label: "Categories", icon: Library },
-  { href: "/admin/customers", label: "Customers", icon: Users },
-  { href: "/admin/coupons", label: "Coupons", icon: Ticket },
-  { href: "/admin/reviews", label: "Reviews", icon: MessageSquareText },
+  { href: "/admin", label: "Overview", icon: LayoutDashboard, key: "Overview" },
+  { href: "/admin/orders", label: "Orders", icon: Package, key: "Orders" },
+  { href: "/admin/books", label: "Books and stock", icon: BookOpen, key: "Books" },
+  { href: "/admin/categories", label: "Categories", icon: Library, key: "Categories" },
+  { href: "/admin/customers", label: "Customers", icon: Users, key: "Customers" },
+  { href: "/admin/coupons", label: "Coupons", icon: Ticket, key: "Coupons" },
+  { href: "/admin/reviews", label: "Reviews", icon: MessageSquareText, key: "Reviews" },
 ];
 
 export function AdminShell({ children }: { children: ReactNode }) {
@@ -35,7 +47,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
 function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const { user, signOut } = useStore();
   const [open, setOpen] = useState(false);
   const [lastPath, setLastPath] = useState(pathname);
   if (lastPath !== pathname) {
@@ -43,57 +54,22 @@ function Shell({ children }: { children: ReactNode }) {
     setOpen(false);
   }
 
-  const nav = (
-    <nav aria-label="Admin" className="flex h-full flex-col">
-      <Link href="/admin" className="mb-8 inline-flex w-fit">
-        <Image src="/logo-light.svg" alt="BooksBin" width={1200} height={420} className="h-11 w-auto" />
-      </Link>
-      <ul className="space-y-0.5">
-        {NAV.map(({ href, label, icon: Icon }) => {
-          const active = href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
-          return (
-            <li key={href}>
-              <Link
-                href={href}
-                aria-current={active ? "page" : undefined}
-                className={cn("flex items-center gap-3 rounded-lg px-3 py-2 text-[0.9rem] transition-colors", active ? "bg-white/12 text-paper" : "text-paper/65 hover:bg-white/6 hover:text-paper")}
-              >
-                <Icon className="size-4" aria-hidden />
-                {label}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-      <div className="mt-auto space-y-0.5 border-t border-white/10 pt-4">
-        <Link href="/" className="flex items-center gap-3 rounded-lg px-3 py-2 text-[0.88rem] text-paper/65 hover:bg-white/6 hover:text-paper">
-          <Store className="size-4" aria-hidden /> View the store
-        </Link>
-        <button type="button" onClick={() => void signOut()} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-[0.88rem] text-paper/65 hover:bg-white/6 hover:text-paper">
-          <LogOut className="size-4" aria-hidden /> Sign out
-        </button>
-        <p className="px-3 pt-2 text-[0.75rem] text-paper/40">{user?.email}</p>
-      </div>
-    </nav>
-  );
-
   return (
     <div className="flex min-h-dvh bg-[#e9ebe1]">
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 bg-night px-4 py-6 lg:block">{nav}</aside>
+      <aside className="sticky top-0 hidden h-dvh w-[22rem] shrink-0 p-3 lg:block">
+        <AdminSidebar />
+      </aside>
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <button type="button" className="absolute inset-0 bg-pine/40" aria-label="Close menu" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 w-64 bg-night px-4 py-6">
-            <button type="button" onClick={() => setOpen(false)} className="absolute top-4 right-4 grid size-9 place-items-center rounded-full text-paper hover:bg-white/10" aria-label="Close menu">
-              <X className="size-4" />
-            </button>
-            {nav}
+          <button type="button" className="absolute inset-0 bg-night/60" aria-label="Close menu" onClick={() => setOpen(false)} />
+          <aside className="absolute inset-y-3 left-3 w-[min(21.5rem,calc(100vw-1.5rem))]">
+            <AdminSidebar onCollapse={() => setOpen(false)} />
           </aside>
         </div>
       )}
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-3 border-b border-rule bg-paper px-5 py-3 lg:hidden">
-          <button type="button" onClick={() => setOpen(true)} className="grid size-9 place-items-center rounded-full hover:bg-pine/5" aria-label="Open menu">
+          <button type="button" onClick={() => setOpen(true)} className="grid size-9 place-items-center rounded-full hover:bg-pine/10" aria-label="Open menu">
             <Menu className="size-5" />
           </button>
           <span className="font-serif text-lg text-pine">Store dashboard</span>
@@ -103,6 +79,92 @@ function Shell({ children }: { children: ReactNode }) {
         </main>
       </div>
     </div>
+  );
+}
+
+function AdminSidebar({ onCollapse }: { onCollapse?: () => void }) {
+  const pathname = usePathname();
+  const { user, signOut } = useStore();
+  const { data } = useApi<Dashboard>("/admin/dashboard");
+
+  const pending = data?.ordersByStatus.PENDING ?? 0;
+  const stockAlerts = (data?.stock.lowStock ?? 0) + (data?.stock.outOfStock ?? 0);
+  const delivered = data?.ordersByStatus.DELIVERED ?? 0;
+  const cancelled = data?.ordersByStatus.CANCELLED ?? 0;
+  const totalOrders = data?.totals.orders ?? 0;
+  const deliveredShare = totalOrders - cancelled > 0 ? Math.round((delivered / (totalOrders - cancelled)) * 100) : 0;
+
+  const isActive = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
+  const current = NAV.find((item) => isActive(item.href));
+  const badges: Record<string, number | undefined> = { "/admin/orders": pending, "/admin/books": stockAlerts };
+
+  return (
+    <SidebarPanel
+      label={current?.key ?? "Admin"}
+      rail={
+        <>
+          <RailButton primary label="Add a book" href="/admin/books/new">
+            <Plus className="size-5" aria-hidden />
+          </RailButton>
+          <RailButton label="View the store" href="/">
+            <Store className="size-[1.1rem]" aria-hidden />
+          </RailButton>
+          <RailButton label="Orders" href="/admin/orders" badge={pending}>
+            <Package className="size-[1.1rem]" aria-hidden />
+          </RailButton>
+          <RailButton label="Reviews" href="/admin/reviews">
+            <MessageSquareText className="size-[1.1rem]" aria-hidden />
+          </RailButton>
+        </>
+      }
+    >
+      <SidebarHeader icon={<BookOpen className="size-6 text-white" aria-hidden />} title="BooksBin" subtitle="Store dashboard" onCollapse={onCollapse} />
+      <SidebarNav>
+        {NAV.map(({ href, label, icon: Icon }) => (
+          <SidebarItem key={href} href={href} active={isActive(href)} icon={<Icon className="size-[1.1rem]" aria-hidden />} badge={badges[href]}>
+            {label}
+          </SidebarItem>
+        ))}
+      </SidebarNav>
+
+      <SidebarSection title="Shortcuts">
+        <SidebarRow href="/admin/books/new" dot="#7fd1a1">
+          Add a book
+        </SidebarRow>
+        <SidebarRow href="/admin/orders?status=PENDING" dot="#e3b55b" count={pending}>
+          Orders to confirm
+        </SidebarRow>
+        <SidebarRow href="/admin/books" dot="#d98aa6" count={stockAlerts}>
+          Stock alerts
+        </SidebarRow>
+        <SidebarRow href="/" dot="#86b3d9">
+          View the store
+        </SidebarRow>
+      </SidebarSection>
+
+      <SidebarPromo
+        percent={deliveredShare}
+        title="Fulfilment"
+        subtitle={`${deliveredShare}% delivered`}
+        cta={
+          <Link href="/admin/orders" className="btn-fx shrink-0 rounded-full bg-mist px-3.5 py-2 text-[0.82rem] font-semibold text-night hover:bg-white">
+            Orders
+          </Link>
+        }
+      />
+
+      <SidebarUser
+        initial={user?.fullName.charAt(0).toUpperCase() ?? "A"}
+        name={user?.fullName ?? "Admin"}
+        detail={user?.email ?? ""}
+        href="/admin"
+        trailing={
+          <button type="button" onClick={() => void signOut()} aria-label="Sign out" title="Sign out" className="gs-pill grid size-9 shrink-0 place-items-center rounded-full text-white transition-transform hover:scale-110">
+            <LogOut className="size-4" aria-hidden />
+          </button>
+        }
+      />
+    </SidebarPanel>
   );
 }
 

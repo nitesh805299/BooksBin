@@ -18,6 +18,7 @@ import Link from "next/link";
 import type { BookSummary } from "@/types/api";
 import { cn } from "@/utils/cn";
 import { formatINR } from "@/utils/format";
+import { HeroBackdrop } from "./HeroBackdrop";
 import { QuickViewSheet } from "./QuickViewSheet";
 import { expDecay, shelfSize, shelfX, smoothstep, wrap, type ShelfSize } from "./shelfMath";
 
@@ -364,9 +365,23 @@ export function HeroShelf3D({ books }: Props) {
         return;
       }
       // Click: kis kitaab par?
-      const tape = (event.target as HTMLElement).closest<HTMLElement>("[data-v]");
-      if (!tape) return;
-      const v = Number(tape.dataset.v);
+      // Browser ka 3D hit-test (event.target) bharosemand nahi hai, isliye kitaab ko uski
+      // screen-position se dhoondhte hain; kai mile to shelf ke beech wali sabse paas ki.
+      let v = -1;
+      let nearest = Infinity;
+      tapeRefs.current.forEach((tape, index) => {
+        if (!tape || tape.style.visibility === "hidden") return;
+        for (const face of Array.from(tape.children)) {
+          const box = face.getBoundingClientRect();
+          if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) continue;
+          const distance = Math.abs(wrap(index - state.s, total));
+          if (distance < nearest) {
+            nearest = distance;
+            v = index;
+          }
+        }
+      });
+      if (v < 0) return;
       const r = wrap(v - state.s, total);
       if (Math.abs(r) < 0.5) openQuick();
       else state.T = Math.round(state.T + r);
@@ -440,8 +455,14 @@ export function HeroShelf3D({ books }: Props) {
     <section
       ref={sectionRef}
       aria-label="Bestseller shelf"
-      className="relative h-[calc(100svh-6.25rem)] min-h-[620px] max-h-[960px] overflow-hidden [--H:min(42vh,29vw,420px)] max-md:min-h-[600px] max-md:[--H:min(58vw,36svh)] [@media(pointer:fine)]:cursor-none [@media(pointer:fine)]:[&_*]:cursor-none"
+      className={cn(
+        "relative isolate h-[calc(100svh-7rem)] min-h-[620px] max-h-[960px] overflow-hidden [--H:min(42vh,29vw,420px)] max-md:min-h-[600px] max-md:[--H:min(58vw,36svh)]",
+        // Asli cursor sirf tab chhupao jab hamara ring cursor dikh raha ho. Quick view khula ho to
+        // ring cursor chhupa hota hai — tab asli cursor wapas chahiye, warna sheet par kuch nahi dikhta.
+        !quick && "[@media(pointer:fine)]:cursor-none [@media(pointer:fine)]:[&_*]:cursor-none",
+      )}
     >
+      <HeroBackdrop />
       <div ref={probeRef} aria-hidden className="pointer-events-none absolute -left-[9999px] h-[var(--H)] w-px" />
 
       {/* Heading + shelf tabs (shelf ke upar) */}
@@ -471,6 +492,7 @@ export function HeroShelf3D({ books }: Props) {
       {/* Shelf */}
       <div
         ref={shelfRef}
+        data-lenis-prevent-horizontal // sideways scroll shelf ka hai, smooth-scroll (Lenis) ise na chhede
         className="absolute inset-x-0 top-[calc(50%-var(--H)/2-40px)] h-[calc(var(--H)+80px)] touch-pan-y select-none [perspective:2200px] [perspective-origin:50%_50%]"
       >
         <div ref={stageRef} className="absolute top-1/2 left-1/2 [transform-style:preserve-3d]">

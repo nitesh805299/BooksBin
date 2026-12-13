@@ -35,7 +35,7 @@ function CartView() {
   return (
     <div className="mx-auto max-w-[1240px] px-5 pt-10 sm:pt-14">
       <h1 className="text-[clamp(2.2rem,5vw,3.2rem)]">Your bag</h1>
-      <div className="mt-8 grid gap-12 lg:grid-cols-[1fr_22rem]">
+      <div className="mt-8 grid grid-cols-1 gap-12 lg:grid-cols-[1fr_22rem]">
         <div className="border-t border-rule">
           <CartLines cart={cart} />
         </div>

@@ -1,19 +1,50 @@
 "use client";
 
 /**
- * Site header: announcement line, logo, navigation (Browse dropdown), search, account aur bag.
- * Mobile par navigation ek slide-in panel ban jaata hai.
+ * Premium header: upar ek patli hari patti (announcement), neeche tairta hua gehre hare rang ka
+ * "pill" navbar — gradient kinara, shishe jaisi chamak, aur hover par ek capsule jo links ke beech
+ * sarakta hai. Links: Home, Browse (dropdown), Bestsellers, New arrivals, Hindi.
+ * Mobile par links ek gehre hare drawer mein khulte hain (BooksBin watermark ke saath).
  */
 import { AnimatePresence, motion } from "motion/react";
-import { ChevronDown, Menu, Search, ShoppingBag, User, X } from "lucide-react";
+import { ArrowUpRight, BookOpen, BookPlus, ChevronDown, Flame, Heart, Home, Languages, Library, Menu, PackageCheck, Search, ShoppingBag, User } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useStore } from "@/components/providers/StoreProvider";
+import {
+  RailButton,
+  SidebarHeader,
+  SidebarItem,
+  SidebarNav,
+  SidebarPanel,
+  SidebarPromo,
+  SidebarRow,
+  SidebarSearch,
+  SidebarSection,
+  SidebarUser,
+} from "@/components/ui/GlassSidebar";
 import type { Category } from "@/types/api";
 import { cn } from "@/utils/cn";
 import { SearchOverlay } from "./SearchOverlay";
+
+type NavKey = "home" | "browse" | "bestsellers" | "new" | "hindi";
+
+// Shelf ke chhote rang ke dots (sidebar ki list mein).
+const SHELF_DOTS = ["#e3b55b", "#7fd1a1", "#d98aa6", "#86b3d9", "#9db38f", "#c9876a", "#a99ad1", "#5fb3a8", "#d8c9a0", "#a3a85a", "#e08f78", "#c7cbb8"];
+
+/** Rail par vertical likha jaane wala current page ka naam. */
+function pageLabel(pathname: string): string {
+  if (pathname === "/") return "Home";
+  if (pathname.startsWith("/shop")) return "Shop";
+  if (pathname.startsWith("/books")) return "Book";
+  if (pathname.startsWith("/cart")) return "Bag";
+  if (pathname.startsWith("/checkout")) return "Checkout";
+  if (pathname.startsWith("/wishlist")) return "Wishlist";
+  if (pathname.startsWith("/account")) return "Account";
+  return "BooksBin";
+}
 
 export function SiteHeader({ categories }: { categories: Category[] }) {
   return (
@@ -27,11 +58,9 @@ export function SiteHeader({ categories }: { categories: Category[] }) {
 function HeaderFallback() {
   return (
     <>
-      <div className="h-[2.05rem] bg-pine" />
-      <div className="sticky top-0 z-40 h-16 border-b border-rule bg-paper sm:h-[4.5rem]">
-        <div className="mx-auto flex h-full max-w-[1240px] items-center px-5">
-          <Image src="/logo.svg" alt="BooksBin" width={1200} height={420} priority className="h-11 w-auto sm:h-12" />
-        </div>
+      <div className="h-[2.05rem] bg-night" />
+      <div className="sticky top-0 z-40 h-[4.75rem] px-3 pt-3">
+        <div className="nav-pill mx-auto h-14 max-w-[1240px] rounded-full" />
       </div>
     </>
   );
@@ -39,26 +68,72 @@ function HeaderFallback() {
 
 function Header({ categories }: { categories: Category[] }) {
   const pathname = usePathname();
-  const { user, cart, setCartOpen, signOut, authLoading } = useStore();
+  const search = useSearchParams();
+  const router = useRouter();
+  const { user, cart, setCartOpen, signOut, authLoading, wishlistIds } = useStore();
   const [browseOpen, setBrowseOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const browseRef = useRef<HTMLDivElement>(null);
   const accountRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLDivElement>(null);
+  const itemRefs = useRef<Partial<Record<NavKey, HTMLElement | null>>>({});
+  const [capsule, setCapsule] = useState<{ left: number; width: number; visible: boolean }>({ left: 0, width: 0, visible: false });
+  const [hover, setHover] = useState<NavKey | null>(null);
   const count = cart?.itemCount ?? 0;
 
-  // Page badalte hi saare menus band. (Render ke dauraan pichhla path compare karna —
-  // React ka suggested tareeka, effect se extra render nahi hota.)
-  const [lastPath, setLastPath] = useState(pathname);
-  if (lastPath !== pathname) {
-    setLastPath(pathname);
+  const sort = search.get("sort");
+  const category = search.get("category");
+  const active: NavKey | null =
+    pathname === "/"
+      ? "home"
+      : pathname === "/shop"
+        ? category === "hindi-literature-novels"
+          ? "hindi"
+          : sort === "popularity"
+            ? "bestsellers"
+            : sort === "newest"
+              ? "new"
+              : "browse"
+        : null;
+
+  // Page badalte hi saare menus band. (Render ke dauraan pichhla path compare karna.)
+  const routeKey = `${pathname}?${search.toString()}`;
+  const [lastRoute, setLastRoute] = useState(routeKey);
+  if (lastRoute !== routeKey) {
+    setLastRoute(routeKey);
     setBrowseOpen(false);
     setMobileOpen(false);
     setAccountOpen(false);
   }
 
-  // Bahar click ya Escape par dropdown band.
+  // Capsule: hover wale link par, warna active link par.
+  const placeCapsule = useCallback(() => {
+    const target = hover ?? active;
+    const el = target ? itemRefs.current[target] : null;
+    const nav = navRef.current;
+    if (!el || !nav) {
+      setCapsule((previous) => ({ ...previous, visible: false }));
+      return;
+    }
+    setCapsule({ left: el.offsetLeft, width: el.offsetWidth, visible: true });
+  }, [active, hover]);
+
+  useLayoutEffect(() => {
+    placeCapsule();
+  }, [placeCapsule]);
+
+  useEffect(() => {
+    window.addEventListener("resize", placeCapsule);
+    const timer = setTimeout(placeCapsule, 400); // font load hone ke baad dobara naapo
+    return () => {
+      window.removeEventListener("resize", placeCapsule);
+      clearTimeout(timer);
+    };
+  }, [placeCapsule]);
+
+  // Bahar click ya Escape par dropdown band; "/" dabane par search.
   useEffect(() => {
     function onPointer(event: PointerEvent) {
       const target = event.target as Node;
@@ -70,7 +145,6 @@ function Header({ categories }: { categories: Category[] }) {
         setBrowseOpen(false);
         setAccountOpen(false);
       }
-      // "/" dabane par search khulta hai (jab kisi input mein type nahi ho raha).
       if (event.key === "/" && !(event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement)) {
         event.preventDefault();
         setSearchOpen(true);
@@ -84,90 +158,128 @@ function Header({ categories }: { categories: Category[] }) {
     };
   }, []);
 
-  const navLink = (href: string, label: string) => (
-    <Link
-      href={href}
-      className={cn(
-        "relative py-2 text-[0.92rem] font-medium text-pine/80 transition-colors hover:text-pine",
-        pathname === href && "text-pine after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:bg-moss",
-      )}
-    >
-      {label}
-    </Link>
-  );
+  const linkClass = (key: NavKey) =>
+    cn(
+      "relative z-10 flex h-9 items-center gap-1.5 rounded-full px-4 text-[0.9rem] font-medium whitespace-nowrap transition-colors duration-200",
+      active === key || hover === key ? "text-paper" : "text-paper/70",
+    );
 
   return (
     <>
-      <div className="bg-pine text-paper">
+      <div className="bg-[linear-gradient(90deg,#0f1f17,#1e3a2e_50%,#0f1f17)] text-paper">
         <p className="mx-auto max-w-[1240px] px-5 py-2 text-center text-[0.8rem] tracking-[0.01em] text-paper/85">
           Free delivery on orders above ₹499. Cash on delivery available across India.
         </p>
       </div>
 
-      <header className="sticky top-0 z-40 border-b border-rule bg-paper/90 backdrop-blur-md supports-[backdrop-filter]:bg-paper/80">
-        <div className="mx-auto flex h-16 max-w-[1240px] items-center gap-4 px-5 sm:h-[4.5rem]">
-          <button type="button" className="-ml-2 grid size-10 place-items-center rounded-full text-pine hover:bg-pine/5 lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open menu">
+      <header className="sticky top-0 z-40 px-3 pt-3 pb-1">
+        <div className="nav-pill mx-auto flex h-14 max-w-[1240px] items-center gap-2 rounded-full pr-2 pl-3 sm:pl-4">
+          <button
+            type="button"
+            className="grid size-10 place-items-center rounded-full text-paper transition-colors hover:bg-white/10 lg:hidden"
+            onClick={() => setMobileOpen(true)}
+            aria-label="Open menu"
+          >
             <Menu className="size-5" />
           </button>
 
           <Link href="/" className="flex shrink-0 items-center" aria-label="BooksBin home">
-            <Image src="/logo.svg" alt="" width={1200} height={420} priority className="h-11 w-auto sm:h-12" />
+            <Image src="/logo-light.svg" alt="" width={1200} height={420} priority className="h-10 w-auto sm:h-11" />
           </Link>
 
-          <nav aria-label="Main" className="ml-8 hidden items-center gap-7 lg:flex">
-            <div ref={browseRef} className="relative">
-              <button
-                type="button"
-                onClick={() => setBrowseOpen((open) => !open)}
-                aria-expanded={browseOpen}
-                aria-controls="browse-menu"
-                className="flex items-center gap-1 py-2 text-[0.92rem] font-medium text-pine/80 transition-colors hover:text-pine"
-              >
-                Browse
-                <ChevronDown className={cn("size-4 transition-transform duration-200", browseOpen && "rotate-180")} />
-              </button>
-              <AnimatePresence>
-                {browseOpen && (
-                  <motion.div
-                    id="browse-menu"
-                    initial={{ opacity: 0, y: -6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -4, transition: { duration: 0.12 } }}
-                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute top-full left-0 mt-3 w-[34rem] rounded-2xl border border-rule bg-paper p-3 shadow-[0_24px_48px_-24px_rgba(15,31,23,0.35)]"
-                  >
-                    <ul className="grid grid-cols-2 gap-0.5">
-                      {categories.map((category) => (
-                        <li key={category.id}>
-                          <Link href={`/shop?category=${category.slug}`} className="flex items-baseline justify-between gap-3 rounded-lg px-3 py-2 text-[0.9rem] text-ink transition-colors hover:bg-linen">
-                            <span>{category.name}</span>
-                            <span className="text-[0.75rem] text-sage tabular-nums">{category.bookCount}</span>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                    <Link href="/shop" className="mt-2 block rounded-lg border-t border-rule px-3 pt-3 pb-1 text-[0.88rem] font-semibold text-pine hover:underline">
-                      See all books
-                    </Link>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+          <nav aria-label="Main" className="ml-4 hidden lg:block" onMouseLeave={() => setHover(null)}>
+            <div ref={navRef} className="relative flex items-center">
+              <span
+                aria-hidden
+                className="absolute top-1/2 left-0 h-9 rounded-full border border-white/15 bg-[linear-gradient(180deg,rgba(255,255,255,0.2),rgba(255,255,255,0.06))] shadow-[0_6px_16px_-8px_rgba(0,0,0,0.6)] transition-[transform,width,opacity] duration-[420ms] ease-[var(--ease-vasari)]"
+                style={{ width: capsule.width, transform: `translate(${capsule.left}px, -50%)`, opacity: capsule.visible ? 1 : 0 }}
+              />
+              <Link href="/" ref={(el) => {
+                  itemRefs.current.home = el;
+                }}
+                onMouseEnter={() => setHover("home")}
+                onFocus={() => setHover("home")} className={linkClass("home")}>
+                <Home className="size-[0.95rem]" aria-hidden /> Home
+              </Link>
+
+              <div ref={browseRef} className="relative">
+                <button
+                  type="button"
+                  ref={(el) => {
+                  itemRefs.current.browse = el;
+                }}
+                onMouseEnter={() => setHover("browse")}
+                onFocus={() => setHover("browse")}
+                  onClick={() => setBrowseOpen((open) => !open)}
+                  aria-expanded={browseOpen}
+                  aria-controls="browse-menu"
+                  className={linkClass("browse")}
+                >
+                  Browse
+                  <ChevronDown className={cn("size-4 transition-transform duration-200", browseOpen && "rotate-180")} aria-hidden />
+                </button>
+                <AnimatePresence>
+                  {browseOpen && (
+                    <motion.div
+                      id="browse-menu"
+                      initial={{ opacity: 0, y: -6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4, transition: { duration: 0.12 } }}
+                      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                      className="gb-card absolute top-full left-0 z-20 mt-4 w-[34rem] p-3"
+                    >
+                      <ul className="grid grid-cols-2 gap-0.5">
+                        {categories.map((item) => (
+                          <li key={item.id}>
+                            <Link href={`/shop?category=${item.slug}`} className="flex items-baseline justify-between gap-3 rounded-lg px-3 py-2 text-[0.9rem] text-ink transition-colors hover:bg-pine hover:text-paper">
+                              <span>{item.name}</span>
+                              <span className="text-[0.75rem] opacity-60 tabular-nums">{item.bookCount}</span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                      <Link href="/shop" className="mt-2 block rounded-lg border-t border-rule px-3 pt-3 pb-1 text-[0.88rem] font-semibold text-pine hover:underline">
+                        See all books
+                      </Link>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              <Link href="/shop?sort=popularity" ref={(el) => {
+                  itemRefs.current.bestsellers = el;
+                }}
+                onMouseEnter={() => setHover("bestsellers")}
+                onFocus={() => setHover("bestsellers")} className={linkClass("bestsellers")}>
+                Bestsellers
+              </Link>
+              <Link href="/shop?sort=newest" ref={(el) => {
+                  itemRefs.current.new = el;
+                }}
+                onMouseEnter={() => setHover("new")}
+                onFocus={() => setHover("new")} className={linkClass("new")}>
+                New arrivals
+              </Link>
+              <Link href="/shop?category=hindi-literature-novels" ref={(el) => {
+                  itemRefs.current.hindi = el;
+                }}
+                onMouseEnter={() => setHover("hindi")}
+                onFocus={() => setHover("hindi")} className={linkClass("hindi")}>
+                Hindi
+              </Link>
             </div>
-            {navLink("/shop?sort=popularity", "Bestsellers")}
-            {navLink("/shop?sort=newest", "New arrivals")}
-            {navLink("/shop?category=hindi-literature-novels", "Hindi")}
           </nav>
 
-          <div className="ml-auto flex items-center gap-1 sm:gap-2">
+          <div className="ml-auto flex items-center gap-1 sm:gap-1.5">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="flex h-10 items-center gap-2 rounded-full text-pine transition-colors hover:bg-pine/5 sm:border sm:border-rule sm:bg-white/60 sm:pr-3 sm:pl-3.5 sm:hover:border-pine/30 max-sm:w-10 max-sm:justify-center"
+              className="flex h-10 items-center gap-2 rounded-full text-paper transition-colors hover:bg-white/10 sm:border sm:border-white/15 sm:bg-white/[0.06] sm:pr-3 sm:pl-3.5 sm:hover:border-white/30 sm:hover:bg-white/10 max-sm:w-10 max-sm:justify-center"
               aria-label="Search books"
             >
               <Search className="size-[1.1rem]" />
-              <span className="hidden w-40 text-left text-[0.88rem] text-sage md:inline">Search title or author</span>
-              <kbd className="hidden rounded border border-rule px-1.5 text-[0.7rem] text-sage md:inline">/</kbd>
+              <span className="hidden w-36 text-left text-[0.88rem] text-paper/60 md:inline">Search title or author</span>
+              <kbd className="hidden rounded border border-white/20 px-1.5 text-[0.7rem] text-paper/60 md:inline">/</kbd>
             </button>
 
             <div ref={accountRef} className="relative">
@@ -176,13 +288,21 @@ function Header({ categories }: { categories: Category[] }) {
                   type="button"
                   onClick={() => setAccountOpen((open) => !open)}
                   aria-expanded={accountOpen}
-                  className="grid size-10 place-items-center rounded-full font-serif text-[1.05rem] text-pine transition-colors hover:bg-pine/5"
+                  className="grid size-10 place-items-center rounded-full transition-colors hover:bg-white/10"
                   aria-label="Your account"
                 >
-                  <span className="grid size-8 place-items-center rounded-full bg-linen-deep">{user.fullName.charAt(0).toUpperCase()}</span>
+                  <span className="grid size-8 place-items-center rounded-full bg-[linear-gradient(135deg,#c7cbb8,#6b7f67)] font-serif text-[1.02rem] text-night">{user.fullName.charAt(0).toUpperCase()}</span>
                 </button>
               ) : (
-                <Link href="/login" className={cn("grid size-10 place-items-center rounded-full text-pine transition-colors hover:bg-pine/5", authLoading && "opacity-50")} aria-label="Sign in">
+                <Link
+                  href="/login"
+                  className={cn("btn-fx hidden h-10 items-center rounded-full bg-paper px-4 text-[0.88rem] font-semibold text-night hover:bg-mist sm:inline-flex", authLoading && "opacity-50")}
+                >
+                  Sign in
+                </Link>
+              )}
+              {!user && (
+                <Link href="/login" className="grid size-10 place-items-center rounded-full text-paper hover:bg-white/10 sm:hidden" aria-label="Sign in">
                   <User className="size-[1.15rem]" />
                 </Link>
               )}
@@ -193,7 +313,7 @@ function Header({ categories }: { categories: Category[] }) {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4, transition: { duration: 0.12 } }}
                     transition={{ duration: 0.18 }}
-                    className="absolute top-full right-0 mt-2 w-60 rounded-2xl border border-rule bg-paper p-2 shadow-[0_24px_48px_-24px_rgba(15,31,23,0.35)]"
+                    className="gb-card absolute top-full right-0 z-20 mt-4 w-60 p-2"
                   >
                     <p className="px-3 pt-2 pb-3 text-sm">
                       <span className="block font-semibold text-pine">{user.fullName}</span>
@@ -204,7 +324,7 @@ function Header({ categories }: { categories: Category[] }) {
                       <MenuLink href="/account/orders">Your orders</MenuLink>
                       <MenuLink href="/wishlist">Wishlist</MenuLink>
                       <MenuLink href="/account">Profile and addresses</MenuLink>
-                      <button type="button" onClick={() => void signOut()} className="w-full rounded-lg px-3 py-2 text-left text-[0.9rem] text-ink hover:bg-linen">
+                      <button type="button" onClick={() => void signOut()} className="w-full rounded-lg px-3 py-2 text-left text-[0.9rem] text-ink transition-colors hover:bg-pine hover:text-paper">
                         Sign out
                       </button>
                     </div>
@@ -213,7 +333,7 @@ function Header({ categories }: { categories: Category[] }) {
               </AnimatePresence>
             </div>
 
-            <button type="button" onClick={() => setCartOpen(true)} className="relative grid size-10 place-items-center rounded-full text-pine transition-colors hover:bg-pine/5" aria-label={`Open bag, ${count} ${count === 1 ? "item" : "items"}`}>
+            <button type="button" onClick={() => setCartOpen(true)} className="relative grid size-10 place-items-center rounded-full text-paper transition-colors hover:bg-white/10" aria-label={`Open bag, ${count} ${count === 1 ? "item" : "items"}`}>
               <ShoppingBag className="size-[1.15rem]" />
               <AnimatePresence>
                 {count > 0 && (
@@ -223,7 +343,7 @@ function Header({ categories }: { categories: Category[] }) {
                     animate={{ scale: 1 }}
                     exit={{ scale: 0 }}
                     transition={{ type: "spring", stiffness: 500, damping: 22 }}
-                    className="absolute top-0.5 right-0.5 grid min-w-[1.1rem] place-items-center rounded-full bg-moss px-1 text-[0.65rem] leading-[1.1rem] font-bold text-white tabular-nums"
+                    className="absolute top-0.5 right-0.5 grid min-w-[1.1rem] place-items-center rounded-full bg-mist px-1 text-[0.65rem] leading-[1.1rem] font-bold text-night tabular-nums"
                   >
                     {count}
                   </motion.span>
@@ -234,52 +354,102 @@ function Header({ categories }: { categories: Category[] }) {
         </div>
       </header>
 
-      {/* Mobile navigation */}
+      {/* Mobile slide menu: glass sidebar */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div className="fixed inset-0 z-[60] lg:hidden" initial="closed" animate="open" exit="closed">
             <motion.button
               type="button"
               aria-label="Close menu"
-              className="absolute inset-0 bg-pine/40"
+              className="absolute inset-0 bg-night/60"
               variants={{ open: { opacity: 1 }, closed: { opacity: 0 } }}
               onClick={() => setMobileOpen(false)}
             />
             <motion.nav
               aria-label="Mobile"
-              variants={{ open: { x: 0 }, closed: { x: "-100%" } }}
+              variants={{ open: { x: 0 }, closed: { x: "-110%" } }}
               transition={{ type: "spring", stiffness: 380, damping: 38 }}
-              className="absolute inset-y-0 left-0 flex w-[86%] max-w-sm flex-col overflow-y-auto bg-paper"
+              className="absolute inset-y-3 left-3 w-[min(21.5rem,calc(100vw-1.5rem))]"
             >
-              <div className="flex items-center justify-between border-b border-rule px-5 py-3">
-                <Image src="/logo.svg" alt="BooksBin" width={1200} height={420} className="h-10 w-auto" />
-                <button type="button" onClick={() => setMobileOpen(false)} className="grid size-10 place-items-center rounded-full hover:bg-pine/5" aria-label="Close menu">
-                  <X className="size-5" />
-                </button>
-              </div>
-              <div className="flex flex-col px-3 py-4">
-                <MobileLink href="/shop?sort=popularity">Bestsellers</MobileLink>
-                <MobileLink href="/shop?sort=newest">New arrivals</MobileLink>
-                <MobileLink href="/shop">All books</MobileLink>
-                <p className="mt-5 mb-1 px-3 text-[0.8rem] font-medium text-sage">Shelves</p>
-                {categories.map((category) => (
-                  <MobileLink key={category.id} href={`/shop?category=${category.slug}`} small>
-                    {category.name}
-                  </MobileLink>
-                ))}
-                <div className="mt-5 border-t border-rule pt-4">
-                  {user ? (
-                    <>
-                      {user.role === "ADMIN" && <MobileLink href="/admin">Store dashboard</MobileLink>}
-                      <MobileLink href="/account/orders">Your orders</MobileLink>
-                      <MobileLink href="/wishlist">Wishlist</MobileLink>
-                      <MobileLink href="/account">Profile and addresses</MobileLink>
-                    </>
-                  ) : (
-                    <MobileLink href="/login">Sign in or create an account</MobileLink>
-                  )}
-                </div>
-              </div>
+              <SidebarPanel
+                label={pageLabel(pathname)}
+                rail={
+                  <>
+                    <RailButton primary label="Open bag" badge={count} onClick={() => { setMobileOpen(false); setCartOpen(true); }}>
+                      <ShoppingBag className="size-5" aria-hidden />
+                    </RailButton>
+                    <RailButton label="Search books" onClick={() => { setMobileOpen(false); setSearchOpen(true); }}>
+                      <Search className="size-[1.1rem]" aria-hidden />
+                    </RailButton>
+                    <RailButton label="Wishlist" href="/wishlist" badge={wishlistIds.size}>
+                      <Heart className="size-[1.1rem]" aria-hidden />
+                    </RailButton>
+                    <RailButton label={user ? "Your orders" : "Sign in"} href={user ? "/account/orders" : "/login"}>
+                      <PackageCheck className="size-[1.1rem]" aria-hidden />
+                    </RailButton>
+                  </>
+                }
+              >
+                <SidebarHeader icon={<BookOpen className="size-6 text-white" aria-hidden />} title="BooksBin" subtitle="Read More · Grow More" onCollapse={() => setMobileOpen(false)} />
+                <SidebarSearch onClick={() => { setMobileOpen(false); setSearchOpen(true); }} />
+                <SidebarNav>
+                  <SidebarItem href="/" active={active === "home"} icon={<Home className="size-[1.1rem]" aria-hidden />}>
+                    Home
+                  </SidebarItem>
+                  <SidebarItem href="/shop" active={active === "browse"} icon={<Library className="size-[1.1rem]" aria-hidden />}>
+                    All books
+                  </SidebarItem>
+                  <SidebarItem href="/shop?sort=popularity" active={active === "bestsellers"} icon={<Flame className="size-[1.1rem]" aria-hidden />}>
+                    Bestsellers
+                  </SidebarItem>
+                  <SidebarItem href="/shop?sort=newest" active={active === "new"} icon={<BookPlus className="size-[1.1rem]" aria-hidden />}>
+                    New arrivals
+                  </SidebarItem>
+                  <SidebarItem href="/shop?category=hindi-literature-novels" active={active === "hindi"} icon={<Languages className="size-[1.1rem]" aria-hidden />}>
+                    Hindi
+                  </SidebarItem>
+                </SidebarNav>
+
+                <SidebarSection
+                  title="Shelves"
+                  action={
+                    <Link href="/shop" aria-label="All shelves" className="gs-pill grid size-8 place-items-center rounded-full text-white transition-transform hover:scale-110">
+                      <ArrowUpRight className="size-4" aria-hidden />
+                    </Link>
+                  }
+                >
+                  {categories.map((item, index) => (
+                    <SidebarRow key={item.id} href={`/shop?category=${item.slug}`} dot={SHELF_DOTS[index % SHELF_DOTS.length] ?? "#c7cbb8"} count={item.bookCount} active={category === item.slug}>
+                      {item.name}
+                    </SidebarRow>
+                  ))}
+                </SidebarSection>
+
+                <SidebarPromo
+                  percent={Math.round((Number(cart?.subtotal ?? 0) / 499) * 100)}
+                  title="Free delivery"
+                  subtitle={Number(cart?.subtotal ?? 0) >= 499 ? "Unlocked on your bag" : `${Math.min(100, Math.round((Number(cart?.subtotal ?? 0) / 499) * 100))}% of ₹499`}
+                  cta={
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileOpen(false);
+                        if (count > 0) setCartOpen(true);
+                        else router.push("/shop");
+                      }}
+                      className="btn-fx shrink-0 rounded-full bg-mist px-3.5 py-2 text-[0.82rem] font-semibold text-night hover:bg-white"
+                    >
+                      {count > 0 ? "Bag" : "Shop"}
+                    </button>
+                  }
+                />
+
+                {user ? (
+                  <SidebarUser initial={user.fullName.charAt(0).toUpperCase()} name={user.fullName} detail={user.email} href={user.role === "ADMIN" ? "/admin" : "/account"} />
+                ) : (
+                  <SidebarUser initial="G" name="Guest reader" detail="Sign in or create an account" href="/login" online={false} />
+                )}
+              </SidebarPanel>
             </motion.nav>
           </motion.div>
         )}
@@ -292,15 +462,7 @@ function Header({ categories }: { categories: Category[] }) {
 
 function MenuLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="block rounded-lg px-3 py-2 text-[0.9rem] text-ink hover:bg-linen">
-      {children}
-    </Link>
-  );
-}
-
-function MobileLink({ href, children, small = false }: { href: string; children: React.ReactNode; small?: boolean }) {
-  return (
-    <Link href={href} className={cn("rounded-lg px-3 py-2.5 text-pine hover:bg-linen", small ? "text-[0.92rem]" : "font-serif text-xl")}>
+    <Link href={href} className="block rounded-lg px-3 py-2 text-[0.9rem] text-ink transition-colors hover:bg-pine hover:text-paper">
       {children}
     </Link>
   );

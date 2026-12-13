@@ -169,13 +169,13 @@ export function NewArrivalsReel({ books }: { books: BookSummary[] }) {
   if (n === 0) return null;
 
   return (
-    <section ref={sectionRef} aria-labelledby="new-title" className="relative overflow-hidden bg-paper pt-24 pb-20 sm:pt-28">
+    <section ref={sectionRef} aria-labelledby="new-title" className="relative overflow-hidden bg-[linear-gradient(180deg,#e2e6d7_0%,#d3d9c5_100%)] pt-24 pb-20 sm:pt-28">
       <div className="relative mx-auto flex max-w-[1240px] flex-col items-center px-5 text-center">
-        <span className="inline-flex h-[37px] items-center rounded-full bg-mist/70 px-5 text-[0.95rem] font-medium text-pine">New this month on BooksBin</span>
+        <span className="inline-flex h-[37px] items-center rounded-full bg-paper/70 px-5 text-[0.95rem] font-medium text-pine">New this month on BooksBin</span>
         <h2 id="new-title" className="mt-6 max-w-[16ch] text-[clamp(2.4rem,5.6vw,5.2rem)] leading-[1.02] tracking-[-0.03em] text-night">
           Fresh off the press, straight to your shelf
         </h2>
-        <p className="mt-5 max-w-[34rem] text-[clamp(1rem,1.4vw,1.25rem)] leading-relaxed text-sage">
+        <p className="mt-5 max-w-[34rem] text-[clamp(1rem,1.4vw,1.25rem)] leading-relaxed text-olive">
           The latest additions to the catalogue, from new Hindi fiction to this year&apos;s talked-about thrillers. Drag the row to look around.
         </p>
 
@@ -201,7 +201,7 @@ export function NewArrivalsReel({ books }: { books: BookSummary[] }) {
       {/* Curved cover row */}
       <div
         ref={rowRef}
-        className="relative mt-10 h-[clamp(250px,34vw,500px)] cursor-grab touch-pan-y select-none active:cursor-grabbing"
+        className="relative mt-10 h-[clamp(250px,34vw,500px)] cursor-grab touch-pan-y select-none [filter:drop-shadow(0_22px_18px_rgba(15,31,23,0.28))_drop-shadow(0_4px_6px_rgba(15,31,23,0.18))] active:cursor-grabbing"
         aria-label="New arrivals"
         role="list"
       >

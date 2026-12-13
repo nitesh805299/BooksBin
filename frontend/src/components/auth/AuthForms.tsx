@@ -13,12 +13,8 @@ import { useToast } from "@/components/providers/ToastProvider";
 import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/Field";
 import { ApiError, api } from "@/services/api";
+import { safeNext } from "@/utils/redirect";
 import type { User } from "@/types/api";
-
-function safeNext(value: string | null): string {
-  // Sirf apni site ke andar redirect (open-redirect se bachav).
-  return value && value.startsWith("/") && !value.startsWith("//") ? value : "/";
-}
 
 function useFormErrors() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -41,7 +37,7 @@ function useFormErrors() {
 function FormError({ message }: { message: string | null }) {
   if (!message) return null;
   return (
-    <p role="alert" className="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">
+    <p role="alert" className="rounded-2xl border border-[#ff9d8d]/30 bg-[#a3372b]/25 px-4 py-3 text-sm text-[#ffd3cb]">
       {message}
     </p>
   );
@@ -76,19 +72,19 @@ export function LoginForm() {
   return (
     <form onSubmit={submit} className="space-y-5" noValidate>
       <FormError message={formError} />
-      <TextField label="Email" name="email" type="email" autoComplete="email" required error={fieldErrors.email} />
-      <TextField label="Password" name="password" type="password" autoComplete="current-password" required error={fieldErrors.password} />
+      <TextField tone="glass" label="Email" name="email" type="email" autoComplete="email" required error={fieldErrors.email} />
+      <TextField tone="glass" label="Password" name="password" type="password" autoComplete="current-password" required error={fieldErrors.password} />
       <div className="flex justify-end">
-        <Link href="/forgot-password" className="text-sm text-pine underline underline-offset-4">
+        <Link href="/forgot-password" className="text-sm text-white/80 underline underline-offset-4 transition-colors hover:text-white">
           Forgot your password?
         </Link>
       </div>
-      <Button type="submit" size="lg" loading={loading} className="w-full">
+      <Button type="submit" variant="light" size="lg" loading={loading} className="w-full">
         Sign in
       </Button>
-      <p className="text-center text-sm text-sage">
+      <p className="text-center text-sm text-white/65">
         New to BooksBin?{" "}
-        <Link href={`/register${searchParams.get("next") ? `?next=${encodeURIComponent(searchParams.get("next") ?? "")}` : ""}`} className="font-semibold text-pine underline underline-offset-4">
+        <Link href={`/register${searchParams.get("next") ? `?next=${encodeURIComponent(searchParams.get("next") ?? "")}` : ""}`} className="font-semibold text-white underline underline-offset-4">
           Create an account
         </Link>
       </p>
@@ -128,16 +124,22 @@ export function RegisterForm() {
   return (
     <form onSubmit={submit} className="space-y-5" noValidate>
       <FormError message={formError} />
-      <TextField label="Full name" name="fullName" autoComplete="name" required error={fieldErrors.fullName} />
-      <TextField label="Email" name="email" type="email" autoComplete="email" required error={fieldErrors.email} />
-      <TextField label="Password" name="password" type="password" autoComplete="new-password" required error={fieldErrors.password} hint="At least 8 characters, with a letter and a number." />
-      <Button type="submit" size="lg" loading={loading} className="w-full">
+      <TextField tone="glass" label="Full name" name="fullName" autoComplete="name" required error={fieldErrors.fullName} />
+      <TextField tone="glass" label="Email" name="email" type="email" autoComplete="email" required error={fieldErrors.email} />
+      <TextField tone="glass" label="Password" name="password" type="password" autoComplete="new-password" required error={fieldErrors.password} hint="At least 8 characters, with a letter and a number." />
+      <Button type="submit" variant="light" size="lg" loading={loading} className="w-full">
         Create account
       </Button>
-      <p className="text-center text-sm text-sage">
+      <p className="text-center text-sm text-white/65">
         Already have an account?{" "}
-        <Link href="/login" className="font-semibold text-pine underline underline-offset-4">
+        <Link href="/login" className="font-semibold text-white underline underline-offset-4">
           Sign in
+        </Link>
+      </p>
+      <p className="text-center text-sm text-white/65">
+        Forgot your password?{" "}
+        <Link href="/forgot-password" className="font-semibold text-white underline underline-offset-4">
+          Reset it
         </Link>
       </p>
     </form>
@@ -167,9 +169,9 @@ export function ForgotPasswordForm() {
   if (sent) {
     return (
       <div className="space-y-4 text-center">
-        <p className="text-ink">If an account exists for that email, we have sent a link to reset your password. It works for 30 minutes.</p>
-        <p className="text-sm text-sage">This demo store has no email service yet: the link is printed in the backend server log.</p>
-        <Link href="/login" className="inline-block font-semibold text-pine underline underline-offset-4">
+        <p className="text-white/90">If an account exists for that email, we have sent a link to reset your password. It works for 30 minutes.</p>
+        <p className="text-sm text-white/60">This demo store has no email service yet: the link is printed in the backend server log.</p>
+        <Link href="/login" className="inline-block font-semibold text-white underline underline-offset-4">
           Back to sign in
         </Link>
       </div>
@@ -179,8 +181,8 @@ export function ForgotPasswordForm() {
   return (
     <form onSubmit={submit} className="space-y-5" noValidate>
       <FormError message={formError} />
-      <TextField label="Email" name="email" type="email" autoComplete="email" required error={fieldErrors.email} />
-      <Button type="submit" size="lg" loading={loading} className="w-full">
+      <TextField tone="glass" label="Email" name="email" type="email" autoComplete="email" required error={fieldErrors.email} />
+      <Button type="submit" variant="light" size="lg" loading={loading} className="w-full">
         Send reset link
       </Button>
     </form>
@@ -212,9 +214,9 @@ export function ResetPasswordForm() {
 
   if (!token) {
     return (
-      <p className="text-center text-sage">
+      <p className="text-center text-white/70">
         This reset link is incomplete.{" "}
-        <Link href="/forgot-password" className="font-semibold text-pine underline underline-offset-4">
+        <Link href="/forgot-password" className="font-semibold text-white underline underline-offset-4">
           Request a new one
         </Link>
         .
@@ -225,8 +227,8 @@ export function ResetPasswordForm() {
   return (
     <form onSubmit={submit} className="space-y-5" noValidate>
       <FormError message={formError} />
-      <TextField label="New password" name="password" type="password" autoComplete="new-password" required error={fieldErrors.password} hint="At least 8 characters, with a letter and a number." />
-      <Button type="submit" size="lg" loading={loading} className="w-full">
+      <TextField tone="glass" label="New password" name="password" type="password" autoComplete="new-password" required error={fieldErrors.password} hint="At least 8 characters, with a letter and a number." />
+      <Button type="submit" variant="light" size="lg" loading={loading} className="w-full">
         Set new password
       </Button>
     </form>

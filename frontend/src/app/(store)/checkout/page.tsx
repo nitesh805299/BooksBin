@@ -126,7 +126,7 @@ function Checkout() {
     <div className="mx-auto max-w-[1240px] px-5 pt-10 sm:pt-14">
       <h1 className="text-[clamp(2.2rem,5vw,3.2rem)]">Checkout</h1>
 
-      <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_24rem]">
+      <div className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-[1fr_24rem]">
         <ol className="space-y-12">
           {/* Step 1 */}
           <li>

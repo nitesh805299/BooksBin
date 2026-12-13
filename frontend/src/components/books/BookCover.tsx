@@ -38,7 +38,7 @@ export function BookCover({ title, authorName, src, className, sizes = "md", pri
           decoding="async"
           fetchPriority={priority ? "high" : "auto"}
           onError={() => setFailed(true)}
-          className="absolute inset-0 size-full object-cover"
+          className="absolute inset-0 size-full object-cover contrast-[1.04] saturate-[1.06]"
         />
       ) : (
         <div className="absolute inset-0 flex flex-col justify-between p-[9%] text-paper" style={{ backgroundColor: tint }} aria-label={`Cover of ${title}`} role="img">
@@ -49,6 +49,8 @@ export function BookCover({ title, authorName, src, className, sizes = "md", pri
       {/* Kitaab ki jild (spine) ka halka shadow — cover ko flat image se kitaab jaisa banata hai. */}
       <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-[6%] bg-gradient-to-r from-black/25 via-white/10 to-transparent" />
       <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[3px] ring-1 ring-black/10 ring-inset" />
+      {/* Halki diagonal chamak — chhapi hui jild jaisi */}
+      <span aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,rgba(255,255,255,0.16)_0%,rgba(255,255,255,0)_34%,rgba(0,0,0,0)_70%,rgba(0,0,0,0.08)_100%)]" />
     </div>
   );
 }

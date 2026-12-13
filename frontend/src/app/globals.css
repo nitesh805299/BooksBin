@@ -36,6 +36,12 @@
   --ease-vasari: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+:root {
+  /* BooksBin watermark: tirchha "BooksBin" naam + khuli kitaab ka nishaan (tile ki tarah dohrata hai). */
+  --wm-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='230' viewBox='0 0 340 230'%3E%3Cg transform='rotate(-22 170 115)' fill='%231e3a2e' fill-opacity='.075'%3E%3Ctext x='170' y='132' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='31'%3EBooksBin%3C/text%3E%3Cpath d='M138 86c14-9 24-9 32 0 8-9 18-9 32 0v24c-14-8-24-8-32 0-8-8-18-8-32 0z'/%3E%3C/g%3E%3C/svg%3E");
+  --wm-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='230' viewBox='0 0 340 230'%3E%3Cg transform='rotate(-22 170 115)' fill='%23c7cbb8' fill-opacity='.09'%3E%3Ctext x='170' y='132' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='31'%3EBooksBin%3C/text%3E%3Cpath d='M138 86c14-9 24-9 32 0 8-9 18-9 32 0v24c-14-8-24-8-32 0-8-8-18-8-32 0z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
@@ -43,7 +49,14 @@
   }
 
   body {
-    background: var(--color-paper);
+    /* Safed nahi: halke hare gradient ke upar naram roshni ke gole. */
+    background-color: #e6e9d9;
+    background-image:
+      radial-gradient(64rem 38rem at 8% -6%, rgba(107, 127, 103, 0.3), transparent 62%),
+      radial-gradient(56rem 34rem at 104% 6%, rgba(199, 203, 184, 0.75), transparent 62%),
+      radial-gradient(60rem 40rem at 50% 108%, rgba(62, 90, 63, 0.22), transparent 62%),
+      linear-gradient(180deg, #eef0e4 0%, #e3e7d5 50%, #d3d9c2 100%);
+    background-attachment: fixed;
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 1rem;
@@ -154,4 +167,281 @@
   line-height: 1;
   letter-spacing: 0.09em;
   text-transform: uppercase;
+}
+
+@utility watermark-light {
+  position: relative;
+  isolation: isolate;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: var(--wm-light);
+    background-size: 240px 162px;
+    opacity: 0.9;
+    border-radius: inherit;
+  }
+}
+
+@utility watermark-dark {
+  position: relative;
+  isolation: isolate;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: var(--wm-dark);
+    background-size: 240px 162px;
+    border-radius: inherit;
+  }
+}
+
+/* Premium gradient border: andar shishe jaisa surface, kinare par hare rang ka gradient. */
+@utility gb-card {
+  position: relative;
+  border: 1.5px solid transparent;
+  border-radius: 1.25rem;
+  background:
+    linear-gradient(165deg, rgba(255, 255, 255, 0.92), rgba(238, 241, 227, 0.88)) padding-box,
+    linear-gradient(135deg, #1e3a2e 0%, #6b7f67 28%, #c7cbb8 52%, #3e5a3f 78%, #0f1f17 100%) border-box;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 18px 34px -22px rgba(15, 31, 23, 0.45);
+  transition:
+    transform 0.35s var(--ease-out-book),
+    box-shadow 0.35s var(--ease-out-book);
+}
+
+/* Liquid glass (Bloom prompt): halka, shishe jaisa surface aur gradient kinara. */
+@layer components {
+  .liquid-glass {
+    background: rgba(255, 255, 255, 0.01);
+    background-blend-mode: luminosity;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: none;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+    position: relative;
+    overflow: hidden;
+  }
+  .liquid-glass::before,
+  .liquid-glass-strong::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.4px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.15) 20%, transparent 40%, transparent 60%, rgba(255, 255, 255, 0.15) 80%, rgba(255, 255, 255, 0.45) 100%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  .liquid-glass-strong {
+    background: rgba(255, 255, 255, 0.01);
+    background-blend-mode: luminosity;
+    backdrop-filter: blur(50px);
+    -webkit-backdrop-filter: blur(50px);
+    border: none;
+    box-shadow:
+      4px 4px 4px rgba(0, 0, 0, 0.05),
+      inset 0 1px 1px rgba(255, 255, 255, 0.15);
+    position: relative;
+    overflow: hidden;
+  }
+  .liquid-glass-strong::before {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.2) 20%, transparent 40%, transparent 60%, rgba(255, 255, 255, 0.2) 80%, rgba(255, 255, 255, 0.5) 100%);
+  }
+}
+
+/* Button hover: halka uthna, roshni ki patti ka guzarna aur glow. */
+@utility btn-fx {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    transform 0.25s var(--ease-out-book),
+    box-shadow 0.3s ease,
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 32%, rgba(255, 255, 255, 0.34) 50%, transparent 68%);
+    transform: translateX(-130%);
+    transition: transform 0.75s var(--ease-out-book);
+  }
+  &:hover:not(:disabled)::after {
+    transform: translateX(130%);
+  }
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+  &:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+  }
+}
+
+/* Navbar pill: gehra hara surface, gradient kinara aur halki chamak. */
+@utility nav-pill {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(120deg, rgba(15, 31, 23, 0.96), rgba(30, 58, 46, 0.94) 55%, rgba(15, 31, 23, 0.96)) padding-box,
+    linear-gradient(120deg, rgba(199, 203, 184, 0.55), rgba(107, 127, 103, 0.25) 35%, rgba(255, 255, 255, 0.12) 60%, rgba(199, 203, 184, 0.5)) border-box;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 18px 36px -18px rgba(15, 31, 23, 0.7);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Auth background: kitaabon ki shelf bahut dheere zoom hoti hai (video jaisa ehsaas). */
+@keyframes auth-drift {
+  from {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.07) translate3d(-1.2%, -0.8%, 0);
+  }
+}
+.auth-drift {
+  animation: auth-drift 38s ease-in-out infinite alternate;
+}
+
+/* ── Glass sidebar (Aurora reference): shishe jaisa panel + safed rail, active item rail se juda ── */
+.gs-panel {
+  background:
+    radial-gradient(120% 55% at 18% 0%, rgba(120, 175, 145, 0.5), transparent 62%),
+    linear-gradient(170deg, #2c5543 0%, #1e3a2e 34%, #0f1f17 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 40px 80px -30px rgba(0, 0, 0, 0.85);
+}
+.gs-pill {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.03));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.13);
+}
+.gs-pill:hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.06));
+  border-color: rgba(255, 255, 255, 0.3);
+}
+/* Active item: safed, rail se juda; upar-neeche andar ki taraf gol "fillet" */
+.gs-item--active::before,
+.gs-item--active::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  pointer-events: none;
+}
+.gs-item--active::before {
+  top: -1.25rem;
+  background: radial-gradient(circle at 0 0, transparent 1.25rem, #fff calc(1.25rem + 0.5px));
+}
+.gs-item--active::after {
+  bottom: -1.25rem;
+  background: radial-gradient(circle at 0 100%, transparent 1.25rem, #fff calc(1.25rem + 0.5px));
+}
+
+/* ── Hero shelf ka animated background ── */
+.hero-bg {
+  background: linear-gradient(180deg, #e9ecdf 0%, #dfe4d3 55%, #cfd6c2 100%);
+}
+.hero-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  will-change: transform;
+}
+.hero-blob--a {
+  left: -8%;
+  top: -18%;
+  width: 46vw;
+  height: 46vw;
+  background: rgba(107, 127, 103, 0.5);
+  animation: hero-drift-a 22s ease-in-out infinite alternate;
+}
+.hero-blob--b {
+  right: -10%;
+  top: 6%;
+  width: 40vw;
+  height: 40vw;
+  background: rgba(62, 90, 63, 0.38);
+  animation: hero-drift-b 27s ease-in-out infinite alternate;
+}
+.hero-blob--c {
+  left: 30%;
+  bottom: -30%;
+  width: 52vw;
+  height: 40vw;
+  background: rgba(241, 242, 234, 0.9);
+  animation: hero-drift-c 19s ease-in-out infinite alternate;
+}
+@keyframes hero-drift-a {
+  to {
+    transform: translate(14vw, 9vh) scale(1.15);
+  }
+}
+@keyframes hero-drift-b {
+  to {
+    transform: translate(-16vw, 14vh) scale(0.88);
+  }
+}
+@keyframes hero-drift-c {
+  to {
+    transform: translate(-9vw, -10vh) scale(1.1);
+  }
+}
+.hero-glyph {
+  position: absolute;
+  font-family: var(--font-deva), var(--font-serif), serif;
+  line-height: 1;
+  color: rgba(30, 58, 46, 0.075);
+  animation: hero-float 28s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+@keyframes hero-float {
+  0%,
+  100% {
+    transform: translateY(5vh) rotate(-5deg);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translateY(-6vh) rotate(5deg);
+    opacity: 1;
+  }
+}
+.hero-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  background-image: radial-gradient(rgba(30, 58, 46, 0.11) 1px, transparent 1.2px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(75% 70% at 50% 50%, #000 20%, transparent 100%);
+}
+.hero-plank {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% + var(--H) / 2 - 6px);
+  height: 46px;
+  background: linear-gradient(180deg, rgba(15, 31, 23, 0.2), rgba(15, 31, 23, 0) 100%);
+  filter: blur(6px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-blob,
+  .hero-glyph {
+    animation: none;
+  }
 }

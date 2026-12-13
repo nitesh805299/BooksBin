@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Create an account" };
 
 export default function Page() {
   return (
-    <AuthShell title="Create your account" description="Save books for later, check out faster and track your orders.">
+    <AuthShell mode="register" title="Create your account" description="Save books for later, check out faster and track your orders.">
       <Suspense>
         <RegisterForm />
       </Suspense>

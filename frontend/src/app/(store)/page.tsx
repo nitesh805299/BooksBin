@@ -1,10 +1,9 @@
 /**
  * Home page. Saara data asli catalogue (PostgreSQL) se aata hai — kuch bhi hardcoded books nahi.
  */
-import Link from "next/link";
 import { Suspense } from "react";
 import { BookCard, BookGrid } from "@/components/books/BookCard";
-import { BookCover } from "@/components/books/BookCover";
+import { HindiSpatial } from "@/components/home/HindiSpatial";
 import { NewArrivalsReel } from "@/components/home/NewArrivalsReel";
 import { ShelfPicker } from "@/components/home/ShelfPicker";
 import { HeroShelf3D } from "@/components/home/shelf/HeroShelf3D";
@@ -94,44 +93,12 @@ function StorePromise({ term, children }: { term: string; children: React.ReactN
 }
 
 async function HindiFeature() {
-  const books = await getCachedShelf("popularity", 6, "hindi-literature-novels");
-  if (books.length === 0) return null;
-  const [lead, ...rest] = books;
-  if (!lead) return null;
-
+  const books = await getCachedShelf("popularity", 12, "hindi-literature-novels");
+  if (books.length < 4) return null;
   return (
-    <section className="mt-24 bg-night text-paper">
-      <div className="mx-auto grid max-w-[1240px] gap-12 px-5 py-20 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-        <div>
-          <p lang="hi" className="font-serif text-[1.4rem] text-mist">
-            हिंदी साहित्य
-          </p>
-          <h2 className="mt-3 text-[clamp(2rem,4vw,3rem)] text-paper">From Godaan to October Junction</h2>
-          <p className="mt-5 max-w-md leading-relaxed text-paper/70">
-            A shelf for Hindi fiction and poetry: Premchand, Renu, Mannu Bhandari, Dinkar, and the newer voices writing in the language today.
-          </p>
-          <Link
-            href="/shop?category=hindi-literature-novels"
-            className="mt-8 inline-flex h-12 items-center rounded-full bg-paper px-6 font-semibold text-pine transition-colors hover:bg-linen"
-          >
-            Browse Hindi books
-          </Link>
-        </div>
-        <ul className="grid grid-cols-3 gap-4 sm:gap-6">
-          {[lead, ...rest].slice(0, 6).map((book) => (
-            <li key={book.id}>
-              <Link href={`/books/${book.id}`} className="group block">
-                <div className="shadow-[0_16px_28px_-16px_rgba(0,0,0,0.7)] transition-transform duration-300 ease-[var(--ease-out-book)] group-hover:-translate-y-1.5">
-                  <BookCover title={book.title} authorName={book.authorName} src={book.coverImageUrl} sizes="sm" />
-                </div>
-                <p className="mt-2.5 line-clamp-1 font-serif text-[0.95rem] text-paper">{book.title}</p>
-                <p className="line-clamp-1 text-[0.78rem] text-paper/55">{book.authorName}</p>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
+    <div className="mt-24">
+      <HindiSpatial books={books} />
+    </div>
   );
 }
 

@@ -94,7 +94,7 @@ function OrderView() {
         <OrderTimeline status={order.status} history={order.statusHistory} />
       </section>
 
-      <div className="mt-12 grid gap-10 lg:grid-cols-[1fr_18rem]">
+      <div className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_18rem]">
         <section aria-labelledby="items">
           <h2 id="items" className="text-xl">
             Books

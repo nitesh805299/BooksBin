@@ -59,7 +59,7 @@ export function ReviewSection({ bookId, title, reviews, rating }: { bookId: stri
 
   return (
     <section id="reviews" className="mx-auto max-w-[1240px] scroll-mt-28 px-5 pt-20" aria-labelledby="reviews-title">
-      <div className="grid gap-10 lg:grid-cols-[18rem_1fr] lg:gap-20">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[18rem_1fr] lg:gap-20">
         <div>
           <h2 id="reviews-title" className="text-[clamp(1.7rem,3vw,2.2rem)]">
             Reader reviews

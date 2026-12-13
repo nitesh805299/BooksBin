@@ -12,6 +12,7 @@
 import { X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { AddToBagButton } from "@/components/books/AddToBagButton";
 import { WishlistButton } from "@/components/books/WishlistButton";
 import { Price, Stars } from "@/components/books/Price";
@@ -126,7 +127,9 @@ export function QuickViewSheet({ book, fromRect, onClose }: { book: BookSummary;
 
   const description = detail?.description?.split(/\n{2,}/)[0] ?? null;
 
-  return (
+  // Portal: sheet ko seedha <body> mein lagate hain. Hero section ke andar rehne par woh section ki
+  // "stacking context" mein band rehti thi aur site header (z-40) uske upar chadh jaata tha.
+  return createPortal(
     <div ref={sheetRef} role="dialog" aria-modal="true" aria-label={book.title} className="fixed inset-0 z-[60] overflow-y-auto bg-[#f6f7f1]">
       <div className="flex h-[84px] items-center justify-between px-8 max-md:h-16 max-md:px-4">
         <button
@@ -218,7 +221,8 @@ export function QuickViewSheet({ book, fromRect, onClose }: { book: BookSummary;
           </Line>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

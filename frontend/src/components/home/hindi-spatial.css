@@ -1,0 +1,459 @@
+/*
+ * Hindi sahitya "spatial" scene (Atelia prompt ka BooksBin version).
+ * Saari lambai-chaudai cqw mein hain (scene ki chaudai ka 1%), isliye composition har desktop size par
+ * ek jaisi rehti hai. Koi backdrop-filter nahi, koi per-frame layout nahi: shishe sirf tinted gradient hain.
+ */
+.hs {
+  isolation: isolate;
+  --tile: rgba(60, 82, 69, 0.7);
+  --tile-hi: rgba(104, 128, 112, 0.88);
+  --frame: rgba(82, 106, 91, 0.84);
+  --edge: rgba(255, 255, 255, 0.22);
+  position: relative;
+  overflow: hidden;
+  background: #08120c;
+  color: #fff;
+}
+
+.hs-room {
+  position: absolute;
+  inset: -2%;
+  will-change: transform;
+}
+.hs-room svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.hs-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 95% at 50% 45%, transparent 52%, rgba(3, 8, 5, 0.6) 100%);
+}
+
+.hs-scene {
+  position: relative;
+  width: min(100%, 1560px);
+  margin-inline: auto;
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+}
+.hs-stage {
+  position: absolute;
+  inset: 0;
+  perspective: 140cqw;
+}
+.hs-plane {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateY(var(--py, 0deg)) rotateX(var(--px, 0deg));
+}
+
+.hs-glass {
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 40%),
+    var(--tile);
+  border: 1px solid var(--edge);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 24px 50px -26px rgba(0, 0, 0, 0.65);
+}
+
+/* ── Corner labels ── */
+.hs-corner {
+  position: absolute;
+  z-index: 5;
+  font-family: var(--font-sans);
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.9);
+}
+.hs-corner--title {
+  left: 3.1%;
+  top: 6%;
+  font-family: var(--font-serif);
+  font-size: clamp(18px, 1.9cqw, 34px);
+  line-height: 1.1;
+}
+.hs-corner--title small {
+  display: block;
+  margin-top: 0.4em;
+  font-family: var(--font-sans);
+  font-size: clamp(11px, 0.78cqw, 14px);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+.hs-corner--bl {
+  left: 3.1%;
+  bottom: 5.5%;
+  font-size: clamp(12px, 1cqw, 18px);
+}
+.hs-corner--br {
+  right: 3.1%;
+  bottom: 5.5%;
+  font-size: clamp(12px, 1cqw, 18px);
+  opacity: 0.75;
+}
+
+/* ── Featured window (bada box) ── */
+.hs-win {
+  position: absolute;
+  left: 9.5%;
+  top: 20.5%;
+  width: 32.4%;
+  height: 58%;
+  transform: rotateY(-7deg) rotateZ(-0.8deg);
+  transform-origin: left center;
+}
+.hs-frame {
+  position: absolute;
+  inset: 0;
+  border-radius: 1.45cqw;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background:
+    linear-gradient(165deg, rgba(255, 255, 255, 0.16), transparent 35%),
+    var(--frame);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 40px 80px -30px rgba(0, 0, 0, 0.75);
+}
+.hs-photo {
+  position: absolute;
+  inset: 3.4% 2.6%;
+  border-radius: 0.55cqw;
+  overflow: hidden;
+  background: #16271d;
+}
+.hs-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+.hs-layer[data-on="true"] {
+  opacity: 1;
+}
+.hs-layer--a {
+  background: radial-gradient(75% 85% at 70% 40%, #5f7a63, #2c4635 60%, #17271d);
+}
+.hs-layer--b {
+  background: radial-gradient(75% 85% at 70% 40%, #8a8a64, #4d5236 60%, #222616);
+}
+.hs-layer--c {
+  background: radial-gradient(75% 85% at 70% 40%, #4a6b6c, #243d3e 60%, #11201f);
+}
+.hs-layer--book {
+  background: radial-gradient(70% 80% at 35% 50%, #7b9180, #4e6556 60%, #2a3d31);
+}
+.hs-devanagari {
+  position: absolute;
+  right: -4%;
+  bottom: -14%;
+  font-family: var(--font-serif);
+  font-size: 22cqw;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.06);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.hs-cover {
+  position: absolute;
+  object-fit: contain;
+  filter: drop-shadow(0 2cqw 1.8cqw rgba(0, 0, 0, 0.5));
+}
+.hs-layer .hs-cover--ed {
+  right: 7%;
+  top: 9%;
+  height: 80%;
+  width: 46%;
+  transform: rotate(3deg);
+  object-position: center;
+}
+.hs-layer--book .hs-cover {
+  left: 5%;
+  top: 14%;
+  width: 40%;
+  height: 68%;
+  transform: translateY(6%);
+  transition: transform 0.7s ease;
+}
+.hs-layer--book[data-on="true"] .hs-cover {
+  transform: translateY(0);
+}
+.hs-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(10, 18, 13, 0.6), rgba(10, 18, 13, 0.12) 58%, transparent),
+    linear-gradient(0deg, rgba(10, 18, 13, 0.4), transparent 45%);
+}
+
+.hs-caption {
+  position: absolute;
+  left: 4.5%;
+  bottom: 8.5%;
+  max-width: 54%;
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease;
+}
+.hs-caption[data-hide="true"] {
+  opacity: 0;
+  transform: translateY(10px);
+}
+.hs-kicker {
+  font-size: clamp(10px, 0.78cqw, 14px);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.8);
+}
+.hs-headline {
+  margin-top: 0.7cqw;
+  font-family: var(--font-serif);
+  font-weight: 300;
+  font-size: clamp(18px, 2.15cqw, 40px);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  color: #fff;
+}
+.hs-sub {
+  margin-top: 0.8cqw;
+  font-size: clamp(11px, 0.85cqw, 15px);
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.hs-side {
+  position: absolute;
+  left: 47%;
+  top: 50%;
+  width: 29%;
+  transform: translateY(-50%);
+}
+.hs-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7cqw;
+  margin-top: 1.3cqw;
+}
+.hs-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 2.5cqw;
+  min-height: 28px;
+  padding: 0 1.3cqw;
+  border-radius: 99px;
+  font-size: clamp(10px, 0.78cqw, 14px);
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    transform 0.25s ease,
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+.hs-pill--solid {
+  background: #fff;
+  color: #0f1f17;
+}
+.hs-pill--solid:hover {
+  background: #c7cbb8;
+  transform: translateY(-2px);
+}
+.hs-pill--line {
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  color: #fff;
+  background: transparent;
+}
+.hs-pill--line:hover {
+  background: rgba(255, 255, 255, 0.16);
+  transform: translateY(-2px);
+}
+
+/* ── Tabs ── */
+.hs-tabs {
+  position: absolute;
+  left: 3%;
+  bottom: 100%;
+  margin-bottom: 1.15cqw;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.9cqw;
+  transform: rotateZ(-4deg);
+  transform-origin: left bottom;
+}
+.hs-tab {
+  position: relative;
+  height: 2.05cqw;
+  min-height: 24px;
+  padding: 0 1.25cqw;
+  margin-bottom: 0.35cqw;
+  border-radius: 99px;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: clamp(9px, 0.62cqw, 12px);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.82);
+  white-space: nowrap;
+  transition: all 0.5s cubic-bezier(0.3, 1.25, 0.5, 1);
+}
+.hs-tab:hover {
+  background: var(--tile-hi);
+}
+.hs-tab[aria-selected="true"] {
+  height: 3.1cqw;
+  min-height: 36px;
+  padding: 0 1.7cqw;
+  margin-bottom: 0;
+  font-weight: 600;
+  font-size: clamp(11px, 1.02cqw, 19px);
+  letter-spacing: 0.12em;
+  color: #fff;
+  background: var(--tile-hi);
+}
+.hs-tab::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1.6cqw;
+  height: 1.25cqw;
+  background: var(--frame);
+  border-inline: 1px solid var(--edge);
+  transform: translateX(-50%) scaleY(0);
+  transform-origin: top center;
+  transition: transform 0.5s cubic-bezier(0.3, 1.25, 0.5, 1);
+}
+.hs-tab[aria-selected="true"]::after {
+  transform: translateX(-50%) scaleY(1);
+}
+
+/* ── Tile wall (chhote box) — bade box se door ── */
+.hs-wall {
+  position: absolute;
+  left: 63%;
+  top: 2.5%;
+  width: 28.6%;
+  height: 88%;
+  transform: rotateY(-24deg);
+  transform-origin: left center;
+  transform-style: preserve-3d;
+}
+.hs-tile {
+  position: absolute;
+  border-radius: 1.05cqw;
+  text-align: center;
+  color: #fff;
+  cursor: pointer;
+  transition:
+    transform 0.45s cubic-bezier(0.25, 1.3, 0.45, 1),
+    background-color 0.45s ease,
+    opacity 0.3s ease;
+}
+.hs-tile:hover,
+.hs-tile:focus-visible {
+  transform: translateZ(2.4cqw);
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 40%),
+    var(--tile-hi);
+}
+.hs-tile[data-hidden="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+.hs-tile img {
+  position: absolute;
+  left: 14%;
+  top: 10%;
+  width: 72%;
+  height: 60%;
+  object-fit: contain;
+  filter: drop-shadow(0 0.5cqw 0.6cqw rgba(0, 0, 0, 0.4));
+}
+.hs-tile span {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 9%;
+  font-size: clamp(9px, 0.78cqw, 14px);
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ── Pop-out card (frontal, plane ke bahar) ── */
+.hs-popwrap {
+  position: absolute;
+  z-index: 30;
+  left: 43%;
+  top: 41%;
+  width: 18.2%;
+  height: 28.5%;
+}
+.hs-pop {
+  position: absolute;
+  inset: 0;
+  border-radius: 1.25cqw;
+  text-align: left;
+  color: #fff;
+  cursor: pointer;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.18), transparent 40%),
+    var(--tile-hi);
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 36px 60px -24px rgba(0, 0, 0, 0.75);
+}
+.hs-pop img {
+  position: absolute;
+  left: 18%;
+  top: 8%;
+  width: 64%;
+  height: 58%;
+  object-fit: contain;
+  filter: drop-shadow(0 0.6cqw 0.8cqw rgba(0, 0, 0, 0.45));
+}
+.hs-pop-name {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 17%;
+  font-size: clamp(12px, 1.25cqw, 22px);
+  font-weight: 500;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hs-pop-meta {
+  position: absolute;
+  left: 8%;
+  bottom: 8%;
+  font-size: clamp(10px, 0.72cqw, 13px);
+  color: rgba(255, 255, 255, 0.8);
+}
+.hs-pop-arrow {
+  position: absolute;
+  top: 6%;
+  right: 7%;
+  display: grid;
+  place-items: center;
+  width: 2.2cqw;
+  height: 2.2cqw;
+  min-width: 26px;
+  min-height: 26px;
+  border-radius: 99px;
+  color: #fff;
+  transition:
+    transform 0.25s ease,
+    background-color 0.25s ease;
+}
+.hs-pop-arrow:hover {
+  transform: translate(2px, -2px);
+  background: rgba(255, 255, 255, 0.18);
+}

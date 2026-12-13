@@ -29,7 +29,7 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
         <ShopHeader searchParams={searchParams} />
       </Suspense>
 
-      <div className="mt-10 grid gap-12 lg:grid-cols-[14rem_1fr]">
+      <div className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-[14rem_1fr]">
         <Suspense>
           <DesktopFilters categories={categories} />
         </Suspense>

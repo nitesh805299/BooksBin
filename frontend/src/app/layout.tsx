@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Caveat, Inter_Tight, Newsreader } from "next/font/google";
+import { Caveat, Inter_Tight, Newsreader, Tiro_Devanagari_Hindi } from "next/font/google";
 import { StoreProvider } from "@/components/providers/StoreProvider";
 import { ToastProvider } from "@/components/providers/ToastProvider";
 import "./globals.css";
@@ -27,6 +27,14 @@ const caveat = Caveat({
   display: "swap",
 });
 
+// Hindi sahitya section ke bade wordmark ke liye (Devanagari serif).
+const deva = Tiro_Devanagari_Hindi({
+  variable: "--font-deva",
+  subsets: ["devanagari"],
+  weight: "400",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: { default: "BooksBin — an online bookshop for India", template: "%s | BooksBin" },
   description: "Six hundred carefully chosen books, from Premchand to Atomic Habits. Delivered across India, with cash on delivery.",
@@ -39,7 +47,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" className={`${newsreader.variable} ${interTight.variable} ${caveat.variable} antialiased`}>
+    <html lang="en-IN" className={`${newsreader.variable} ${interTight.variable} ${caveat.variable} ${deva.variable} antialiased`}>
       <body className="flex min-h-dvh flex-col">
         <a href="#main" className="sr-only z-[100] rounded-full bg-pine px-4 py-2 text-paper focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
           Skip to content
