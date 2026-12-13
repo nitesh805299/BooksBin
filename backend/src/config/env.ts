@@ -31,6 +31,8 @@ const envSchema = z.object({
   RESERVATION_TIMEOUT_MINUTES: z.coerce.number().int().positive().default(30),
   /** Production mein app kitne proxies ke peeche hai (client ka asli IP pehchanne ke liye). */
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
+  /** Render apne aap set karta hai: service ka public URL (jaise https://booksbin-api.onrender.com). */
+  RENDER_EXTERNAL_URL: z.url().optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -61,4 +63,6 @@ export const env = {
   freeShippingThreshold: parsed.data.FREE_SHIPPING_THRESHOLD,
   reservationTimeoutMinutes: parsed.data.RESERVATION_TIMEOUT_MINUTES,
   trustProxyHops: parsed.data.TRUST_PROXY_HOPS,
+  /** Server ka apna public URL; sirf Render par milta hai, local par undefined. */
+  publicUrl: parsed.data.RENDER_EXTERNAL_URL?.replace(/\/$/, ""),
 } as const;

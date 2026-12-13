@@ -29,10 +29,25 @@ const expiryTimer = setInterval(() => {
 }, EXPIRY_CHECK_INTERVAL_MS);
 expiryTimer.unref();
 
+// Keep-alive: Render ka free server 15 minute tak bahar se koi request na aaye to so jaata hai.
+// Isliye server har 10 minute par apne hi public URL ke /api/health ko ping karta hai. Request
+// Render ke load balancer se hokar aati hai, to woh "bahar ki" request gini jaati hai.
+// Local par publicUrl nahi hota, isliye wahan yeh timer banta hi nahi.
+const KEEP_ALIVE_INTERVAL_MS = 10 * 60 * 1000;
+const keepAliveTimer = env.publicUrl
+  ? setInterval(() => {
+      fetch(`${env.publicUrl}/api/health`, { signal: AbortSignal.timeout(30_000) }).catch(
+        (error: unknown) => console.error("[keep-alive] ping failed", error),
+      );
+    }, KEEP_ALIVE_INTERVAL_MS)
+  : undefined;
+keepAliveTimer?.unref();
+
 // Graceful shutdown: chalti requests poori hone do, phir database connection band karo.
 function shutdown(signal: string) {
   console.log(`${signal} received, shutting down...`);
   clearInterval(expiryTimer);
+  clearInterval(keepAliveTimer);
   server.close(() => {
     prisma.$disconnect().finally(() => process.exit(0));
   });
